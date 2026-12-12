@@ -7114,5 +7114,2381 @@
       }
     ],
     "explanation": "MCP es un protocolo abierto independiente, mientras que la API de Mensajes tiene su propio mecanismo de uso de herramientas (A), y un host o cliente de MCP normalmente traduce las herramientas proporcionadas por el servidor en definiciones de herramientas API (B). La opción C ya no es cierta: la API Anthropic ofrece un conector MCP, donde la propia API se conecta a servidores MCP remotos. El uso de MCP no requiere abandonar el parámetro de herramientas (D), ya que la traducción del host lo usa, y MCP no se limita a servidores locales (E), ya que admite servidores remotos a través de HTTP que se puede transmitir."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-1": {
+    "question": "Un compañero te pide que expliques cuándo conviene usar un Skill en lugar de un servidor MCP. No tiene claro cómo diferenciarlos porque ambos pueden reutilizarse entre equipos. ¿Cómo explicarías la diferencia?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Un Skill es preferible para reutilización entre equipos porque se carga de forma más eficiente que un servidor MCP en cargas de trabajo normales con varios equipos."
+      },
+      {
+        "id": "B",
+        "text": "Un Skill es el mecanismo antiguo y un servidor MCP es el nuevo, por lo que el equipo debería preferir MCP para todo lo que construya en adelante."
+      },
+      {
+        "id": "C",
+        "text": "Un Skill empaqueta prompts, scripts y datos en un paquete que el modelo carga como una unidad, mientras que un servidor MCP expone herramientas, recursos y prompts mediante una interfaz cliente estándar."
+      },
+      {
+        "id": "D",
+        "text": "Un Skill y un servidor MCP son mecanismos de extensión equivalentes que pueden usarse indistintamente para cualquier capacidad que deba estar disponible entre equipos."
+      }
+    ],
+    "explanation": "Por qué es correcta: Un Skill empaqueta instrucciones y recursos reutilizables para enseñar un flujo de trabajo; un servidor MCP expone capacidades mediante una interfaz estándar.\nPor qué D es la trampa principal: Suena razonable porque ambos son mecanismos reutilizables, pero no son equivalentes: Skill empaqueta comportamiento; MCP expone capacidades mediante un protocolo."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-2": {
+    "question": "Los hooks de tu agente Claude se activan actualmente para cada acción, lo que ralentiza mucho al agente incluso cuando las acciones no presentan un riesgo relevante. Quieres limitar mejor su alcance. ¿Cómo lo harías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Sustituir los hooks por instrucciones en el system prompt, asumiendo que las instrucciones pueden imponer el mismo nivel de control que los hooks."
+      },
+      {
+        "id": "B",
+        "text": "Aplicar hooks solo a acciones de alto riesgo, como operaciones destructivas o acceso a datos sensibles, y retirarlos de acciones de bajo riesgo para equilibrar seguridad y rendimiento."
+      },
+      {
+        "id": "C",
+        "text": "Deshabilitar el agente durante las horas punta para que la sobrecarga de los hooks no ralentice la aplicación."
+      },
+      {
+        "id": "D",
+        "text": "Deshabilitar todos los hooks mientras el equipo redefine su alcance, aceptando temporalmente un periodo sin enforcement."
+      }
+    ],
+    "explanation": "Por qué es correcta: Los hooks añaden sobrecarga. Conviene reservarlos para acciones de alto riesgo y evitar penalizar el flujo normal.\nPor qué A es la trampa principal: Un prompt puede orientar al modelo, pero no reemplaza un control de enforcement. Los hooks deben mantenerse donde el riesgo lo justifica."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-3": {
+    "question": "Un compañero envía un pull request que agrega una funcionalidad basada en Claude a tu servicio. El código funciona, pero la configuración del prompt y del modelo está hardcodeada, falta manejo de errores y no hay pruebas de integración. ¿Qué pedirías durante el code review?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Aprobar el pull request y agregar tú mismo lo que falta en un commit posterior para que el compañero pueda continuar."
+      },
+      {
+        "id": "B",
+        "text": "Aprobarlo tal como está porque funciona en el happy path y dejar lo demás para commits posteriores."
+      },
+      {
+        "id": "C",
+        "text": "Solicitar cambios para mover prompt y configuración del modelo a una ubicación configurable, agregar manejo de errores y añadir pruebas de integración."
+      },
+      {
+        "id": "D",
+        "text": "Solicitar configuración externa y manejo de errores, pero dejar las pruebas pendientes para una versión posterior."
+      }
+    ],
+    "explanation": "Por qué es correcta: Antes de aprobar una integración para producción deben existir configuración externa, manejo de errores y pruebas que eviten regresiones.\nPor qué D es la trampa principal: Es casi correcta, pero deja los tests para despues. La integracion debe llegar al merge con manejo de errores y pruebas, no con deuda critica pendiente."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-4": {
+    "question": "El equipo debate entre construir una capacidad nueva como herramienta personalizada o usar una herramienta built-in existente que casi cubre la funcionalidad. ¿Cómo decidirías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Analizar la opción custom estimando el esfuerzo y si la capacidad adicional justifica el coste de desarrollo y mantenimiento."
+      },
+      {
+        "id": "B",
+        "text": "Evaluar si la funcionalidad faltante puede resolverse extendiendo la herramienta built-in o si requiere una herramienta custom."
+      },
+      {
+        "id": "C",
+        "text": "Revisar si el equipo ya construyó herramientas custom parecidas y seguir esos precedentes para mantener consistencia con el código existente."
+      },
+      {
+        "id": "D",
+        "text": "Revisar primero la documentación de la herramienta built-in y comprobar si sus capacidades actuales ya son suficientes antes de considerar modificarla o extenderla."
+      }
+    ],
+    "explanation": "Por qué es correcta: Primero se valida si la herramienta existente ya cubre el caso. Solo si queda una brecha real se justifica extenderla o crear una herramienta propia.\nPor qué B es la trampa principal: Parece equilibrada, pero empieza decidiendo entre extension y custom antes de comprobar en la documentacion si la herramienta built-in ya cubre el caso."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-5": {
+    "question": "Una aplicación de Claude empieza a desviarse del formato JSON esperado después de varios turnos de conversación. Los primeros turnos salen bien, pero luego la estructura se degrada gradualmente. ¿Cómo abordarías el problema?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Reiniciar la aplicación después de cada turno y observar si el formato se mantiene consistente."
+      },
+      {
+        "id": "B",
+        "text": "Truncar cada respuesta a sus primeros caracteres, validar ese fragmento contra la estructura JSON y registrar discrepancias."
+      },
+      {
+        "id": "C",
+        "text": "Identificar el problema como format drift, revisar cómo evoluciona el contexto entre turnos y corregirlo mediante gestión de contexto o validación de salida."
+      },
+      {
+        "id": "D",
+        "text": "Cambiar a un modelo Claude más pequeño y volver a probar para ver si la desviación continúa."
+      }
+    ],
+    "explanation": "Por qué es correcta: El patrón apunta a degradación por contexto acumulado. Deben revisarse el contexto y la validación estructural de la salida.\nPor qué D es la trampa principal: Cambiar a un modelo menor puede parecer una solucion de estabilidad, pero no ataca la causa: el formato se degrada a medida que crece el contexto."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-6": {
+    "question": "Acabas de desplegar una nueva aplicación basada en Claude a producción. La fase de desarrollo terminó y el sistema ya está siendo utilizado por equipos internos. ¿Cuál es la siguiente fase de trabajo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Realizar una revisión formal post-despliegue de la fase de desarrollo antes de hacer cualquier otro trabajo."
+      },
+      {
+        "id": "B",
+        "text": "Entregar el sistema a un equipo de operaciones separado que lo gestione independientemente del equipo de desarrollo."
+      },
+      {
+        "id": "C",
+        "text": "Retirar el sistema, porque el despliegue es la última etapa del ciclo de vida de una aplicación."
+      },
+      {
+        "id": "D",
+        "text": "Operar y mantener el sistema, incluyendo monitoreo, respuesta a incidentes y planificación de su evolución."
+      }
+    ],
+    "explanation": "Por qué es correcta: Después del despliegue empieza la operación: monitoreo, respuesta a incidentes, mantenimiento y evolución del sistema.\nPor qué A es la trampa principal: Una revision post-deployment puede ser util, pero el sistema ya esta en uso: la siguiente fase real es operar y mantener."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-7": {
+    "question": "La aplicación Claude del equipo lleva un año en producción y se quiere formalizar la estrategia de pruebas. Actualmente solo existen pruebas ad hoc para funcionalidades individuales. ¿Qué estrategia formalizarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Definir un único enfoque de pruebas end-to-end y aplicarlo a todas las nuevas funcionalidades."
+      },
+      {
+        "id": "B",
+        "text": "Adoptar TDD, escribiendo unit tests antes de cada funcionalidad y exigiendo que pasen antes del merge."
+      },
+      {
+        "id": "C",
+        "text": "Definir unit tests para funciones individuales, integration tests para la integración con Claude y pruebas end-to-end para flujos críticos, aplicadas consistentemente."
+      },
+      {
+        "id": "D",
+        "text": "Continuar con pruebas ad hoc y agregar una revisión por pares para comprobar que cada prueba cubra adecuadamente la funcionalidad."
+      }
+    ],
+    "explanation": "Por qué es correcta: Una estrategia completa combina pruebas unitarias, de integración y end-to-end, aplicadas de forma consistente.\nPor qué B es la trampa principal: TDD es una buena practica, pero aqui la trampa es reducir toda la estrategia a unit tests. Faltan integracion con Claude y E2E."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-8": {
+    "question": "Un sistema multiagente tiene un agente principal que descompone solicitudes y delega subtareas a tres subagentes especializados. En producción, los subagentes realizan llamadas redundantes, exceden presupuestos de tokens y a veces producen resultados contradictorios. ¿Cuál es la mejor forma de corregirlo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Dar a cada subagente acceso de lectura a las salidas de los demás para que resuelvan contradicciones sin volver al agente principal."
+      },
+      {
+        "id": "B",
+        "text": "Fortalecer la capa de gestión del agente principal para imponer presupuestos de herramientas por subagente, validar salidas contra un esquema y definir contratos explícitos de handoff entre etapas."
+      },
+      {
+        "id": "C",
+        "text": "Agregar retries a cada subagente y registrar llamadas y resultados en una traza compartida para auditar redundancias y contradicciones posteriormente."
+      },
+      {
+        "id": "D",
+        "text": "Eliminar los tres subagentes y usar una sola llamada con gran contexto que haga recuperación, análisis y generación de una vez."
+      }
+    ],
+    "explanation": "Por qué es correcta: Los fallos son de orquestación: presupuestos, validación y contratos de handoff deben imponerse desde la capa coordinadora.\nPor qué C es la trampa principal: Retries y trazas ayudan, pero son mitigacion/diagnostico. No corrigen presupuestos, contratos de handoff ni validacion entre etapas."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-9": {
+    "question": "Diseñas un workflow de Claude de varios pasos donde algunas etapas deben razonar sin ver todo el historial previo. El equipo quiere aislar contexto específico para etapas específicas. ¿Qué técnica de context engineering usarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Incluir todo el historial previo en cada paso, aunque no sea necesario para su razonamiento."
+      },
+      {
+        "id": "B",
+        "text": "Aislar el contexto mediante subagentes o workflows multi-step, limitando cada etapa únicamente al contexto que necesita."
+      },
+      {
+        "id": "C",
+        "text": "Agregar todo el contenido disponible en cada paso para que todas las etapas tengan acceso al historial completo."
+      },
+      {
+        "id": "D",
+        "text": "Usar un único prompt global que se aplique a todas las etapas sin importar qué esté razonando cada una."
+      }
+    ],
+    "explanation": "Por qué es correcta: Cada etapa debe recibir únicamente el contexto necesario, evitando arrastrar historial irrelevante o sensible.\nPor qué C es la trampa principal: Dar mas contexto parece ayudar al razonamiento, pero contradice exactamente el requisito de aislamiento por etapa."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-10": {
+    "question": "Una nueva versión de un modelo Claude mejora varias tareas de razonamiento, pero cambia el formato de las respuestas a system prompts con múltiples secciones. La evaluación inicial muestra 8% más razonamiento correcto, pero alrededor de 3% de salidas malformadas por el cambio de formato. ¿Cómo decidirías si actualizar?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Adaptar el system prompt a las expectativas de formato del nuevo modelo y reevaluar; actualizar solo si desaparecen las salidas malformadas manteniendo la mejora de razonamiento."
+      },
+      {
+        "id": "B",
+        "text": "Actualizar y agregar validación downstream que capture el 3% de salidas malformadas antes de llegar al usuario."
+      },
+      {
+        "id": "C",
+        "text": "Actualizar inmediatamente porque la mejora del 8% supera el 3% de errores de formato."
+      },
+      {
+        "id": "D",
+        "text": "Mantener permanentemente el modelo anterior para evitar este y futuros cambios de formato."
+      }
+    ],
+    "explanation": "Por qué es correcta: No basta comparar 8% contra 3%. Primero se adapta el prompt, se reevalúa y solo se actualiza si se conserva la mejora sin introducir fallos de formato.\nPor qué B es la trampa principal: Validar despues puede contener el sintoma, pero el cambio de formato debe corregirse adaptando el prompt y re-evaluando antes del upgrade."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-11": {
+    "question": "Revisas el diagrama de una aplicación de reservas de viaje basada en Claude. Un componente superior interpreta solicitudes, coordina componentes especializados para vuelos, hoteles y transporte terrestre y reconcilia sus resultados. Cada componente subordinado tiene su propia lista de herramientas y un historial corto que no comparte con los demás. ¿Qué patrón arquitectónico describe?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Patrón RAG, donde el componente superior recupera contexto desde almacenes indexados de los componentes subordinados."
+      },
+      {
+        "id": "B",
+        "text": "Pipeline donde cada componente procesa la solicitud secuencialmente y pasa el historial completo al siguiente."
+      },
+      {
+        "id": "C",
+        "text": "Patrón manager/supervisor con contexto aislado por subagente, donde el agente superior coordina especialistas con historial y herramientas propios."
+      },
+      {
+        "id": "D",
+        "text": "Patrón manager/supervisor con contexto compartido, donde todos usan un único historial que crece durante el flujo."
+      }
+    ],
+    "explanation": "Por qué es correcta: El agente principal coordina subagentes especializados con herramientas y contexto independientes.\nPor qué D es la trampa principal: Es el mismo patron manager/supervisor, pero cambia el detalle decisivo: la pregunta dice que cada subagente tiene contexto aislado, no compartido."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-12": {
+    "question": "Un compañero pregunta por qué los tokens de salida de la aplicación Claude se cobran a una tarifa distinta de los tokens de entrada. Pensaba que ambos costaban lo mismo. ¿Cómo lo explicarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Los tokens de salida no se cobran; el coste depende únicamente de los tokens de entrada."
+      },
+      {
+        "id": "B",
+        "text": "Los tokens de salida suelen costar lo mismo que los de entrada; la diferencia observada es un error de facturación."
+      },
+      {
+        "id": "C",
+        "text": "Los tokens de salida suelen cobrarse más baratos que los de entrada porque son más baratos de producir."
+      },
+      {
+        "id": "D",
+        "text": "Los tokens de salida suelen cobrarse a una tarifa mayor que los de entrada, por lo que el modelo de costes debe contabilizar ambas tarifas por separado."
+      }
+    ],
+    "explanation": "Por qué es correcta: Entrada y salida tienen tarifas distintas; por eso el modelo de costes debe contabilizarlas por separado.\nPor qué C es la trampa principal: La explicacion de coste parece intuitiva, pero en la practica la salida suele tener una tarifa mayor. Input y output se modelan por separado."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-13": {
+    "question": "Diseñas una aplicación Claude que procesará tickets de soporte en dos etapas: una etapa de triage que clasifica tickets y una etapa de respuesta que redacta contestaciones. El equipo debate si usar una sola llamada a Claude o llamadas separadas. ¿Cómo estructurarías la aplicación?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar llamadas separadas a Claude para triage y respuesta, porque cada etapa tiene entradas, salidas y criterios de éxito distintos que se benefician de prompts enfocados."
+      },
+      {
+        "id": "B",
+        "text": "Usar varias llamadas en paralelo que redacten respuestas completas y una cuarta llamada que elija la mejor."
+      },
+      {
+        "id": "C",
+        "text": "Usar una sola llamada para ambas etapas porque una llamada siempre es más barata que varias en producción."
+      },
+      {
+        "id": "D",
+        "text": "Usar una llamada de Claude para triage y un sistema basado en reglas para redactar respuestas porque las reglas son más fiables para ese trabajo."
+      }
+    ],
+    "explanation": "Por qué es correcta: Clasificar y redactar son tareas distintas; separarlas permite prompts, métricas y validaciones más específicas.\nPor qué C es la trampa principal: Optimizar solo por numero de llamadas/coste puede parecer eficiente, pero triage y redaccion tienen objetivos y criterios distintos."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-14": {
+    "question": "Diseñas una aplicación Claude que requiere salida JSON estructurada para procesamiento downstream. El esquema está bien definido y los sistemas consumidores rechazarán JSON malformado. ¿Qué debería hacer el diseño?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Definir un esquema claro, pedir la salida con ese esquema y validar la respuesta de Claude contra él antes de enviarla downstream."
+      },
+      {
+        "id": "B",
+        "text": "Definir el esquema y pedir ese formato, dejando que los sistemas downstream hagan cualquier validación necesaria."
+      },
+      {
+        "id": "C",
+        "text": "Evitar salidas estructuradas y usar texto libre porque es más flexible frente a casos borde."
+      },
+      {
+        "id": "D",
+        "text": "Describir el esquema en lenguaje natural y dejar que los sistemas downstream interpreten cualquier forma que produzca Claude."
+      }
+    ],
+    "explanation": "Por qué es correcta: Cuando el consumidor exige JSON válido, la aplicación debe definir el esquema, pedirlo explícitamente y validarlo antes de propagarlo.\nPor qué B es la trampa principal: Definir el schema y pedirlo esta bien, pero dejar la validacion al consumidor viola una frontera robusta: se valida antes de pasar downstream."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-15": {
+    "question": "Tu empresa tiene un contrato con AWS que exige que las llamadas a Claude pasen por Amazon Bedrock en lugar de la API directa de Anthropic. El equipo construye una aplicación nueva y no está familiarizado con esta restricción. ¿Cómo la implementarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Configurar la aplicación para invocar Claude mediante la ruta compatible con Bedrock manteniendo la lógica de la aplicación agnóstica del proveedor."
+      },
+      {
+        "id": "B",
+        "text": "Construir contra la API directa de Anthropic e ignorar temporalmente la obligación contractual."
+      },
+      {
+        "id": "C",
+        "text": "Crear dos implementaciones paralelas para cada llamada, una directa y otra por Bedrock, y elegir la más rápida en runtime."
+      },
+      {
+        "id": "D",
+        "text": "Construir ahora con la API directa y migrar a Bedrock en una versión posterior cuando el equipo tenga más experiencia."
+      }
+    ],
+    "explanation": "Por qué es correcta: La integración debe cumplir la restricción contractual desde el inicio, sin acoplar innecesariamente la lógica de negocio a un proveedor.\nPor qué D es la trampa principal: Parece una migracion pragmatica, pero incumple el contrato durante el periodo intermedio. El requisito de Bedrock aplica desde el inicio."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-16": {
+    "question": "Tu aplicación Claude valida salidas estructuradas, pero trata los fallos de validación como errores terminales: cada fallo hace fallar toda la solicitud del usuario. El equipo quiere manejarlos con más gracia. ¿Qué harías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Tratar los fallos de validación como una ruta de error conocida que active retry, reparación o fallback antes de fallar la solicitud del usuario."
+      },
+      {
+        "id": "B",
+        "text": "Decir a los usuarios que estos fallos son inevitables y pedirles que hagan verificaciones manuales."
+      },
+      {
+        "id": "C",
+        "text": "Pasar directamente las salidas inválidas a los sistemas downstream para que cada uno decida cómo gestionarlas."
+      },
+      {
+        "id": "D",
+        "text": "Desactivar la validación hasta encontrar la causa en una futura versión."
+      }
+    ],
+    "explanation": "Por qué es correcta: Una salida inválida debe activar recuperación controlada antes de convertir el problema en un fallo definitivo para el usuario.\nPor qué C es la trampa principal: Delegar el error al downstream traslada datos invalidos a otra capa y aumenta el radio de fallo; la recuperacion debe ocurrir antes."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-17": {
+    "question": "La API de Anthropic deprecó un parámetro que tu aplicación usa en unas 40 ubicaciones del código. Hay una ventana de migración de seis meses y el reemplazo tiene una semántica ligeramente distinta. ¿Cómo responderías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Cambiar las 40 ubicaciones de una sola vez inmediatamente para evitar una migración prolongada."
+      },
+      {
+        "id": "B",
+        "text": "Agregar pruebas de regresión que cubran el comportamiento del parámetro y migrar las ubicaciones por lotes, validando cada lote con esas pruebas."
+      },
+      {
+        "id": "C",
+        "text": "Mantener el parámetro deprecado y envolverlo en una función wrapper para aislar al resto del código del cambio futuro."
+      },
+      {
+        "id": "D",
+        "text": "Migrar las 40 ubicaciones de una sola vez cerca de la fecha de eliminación para aprovechar el parámetro antiguo el mayor tiempo posible."
+      }
+    ],
+    "explanation": "Por qué es correcta: Como la semántica cambia, las pruebas de regresión permiten migrar gradualmente y detectar diferencias antes de producción.\nPor qué C es la trampa principal: Un wrapper reduce acoplamiento, pero no elimina la dependencia del parametro deprecado ni resuelve la diferencia semantica del reemplazo."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-18": {
+    "question": "Las API keys de tu aplicación Claude se guardan en un secrets manager. El equipo debate si usar la misma clave en desarrollo, staging y producción. ¿Cómo manejarías las claves?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar claves distintas por entorno para que un compromiso en uno no afecte a los demás."
+      },
+      {
+        "id": "B",
+        "text": "Rotar aleatoriamente la misma clave compartida entre entornos, asumiendo que la rotación proporciona aislamiento."
+      },
+      {
+        "id": "C",
+        "text": "Usar una única clave de desarrollo en todos los entornos porque las claves de producción son demasiado riesgosas."
+      },
+      {
+        "id": "D",
+        "text": "Usar la misma clave en todos los entornos por simplicidad y aceptar el blast radius como tradeoff."
+      }
+    ],
+    "explanation": "Por qué es correcta: La separación por entorno reduce el blast radius y evita que una fuga en desarrollo comprometa producción.\nPor qué B es la trampa principal: Rotar una clave compartida suena seguro, pero no crea aislamiento entre ambientes: un compromiso sigue afectando a todos."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-19": {
+    "question": "El agente Claude del equipo ha acumulado varias personalizaciones que evitan los defaults del SDK, como gestión de historial, retries y manejo de errores personalizados. Un compañero propone revertirlas todas para facilitar el mantenimiento. ¿Qué recomendarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Migrar fuera del SDK y reconstruir el agente con un loop completamente custom."
+      },
+      {
+        "id": "B",
+        "text": "Evaluar cada personalización por separado según el motivo original y las capacidades actuales del SDK."
+      },
+      {
+        "id": "C",
+        "text": "Revertir todas las personalizaciones a los defaults del SDK para estandarizar el código."
+      },
+      {
+        "id": "D",
+        "text": "Mantener todas las personalizaciones porque el razonamiento original del tech lead debe seguir siendo válido."
+      }
+    ],
+    "explanation": "Por qué es correcta: No conviene conservar ni eliminar todo de forma automática. Cada personalización debe reevaluarse según su necesidad actual.\nPor qué C es la trampa principal: Volver a defaults mejora uniformidad, pero hacerlo en bloque ignora que algunas customizaciones pueden seguir siendo necesarias."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-20": {
+    "question": "Diseñas un agente para una tarea de investigación de varios pasos. Quieres que divida el trabajo, entregue cada pieza a un subagente especializado y consolide los resultados. ¿Qué patrón usarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Patrón orquestador y subagentes, con subagentes especializados asignados a cada subtarea."
+      },
+      {
+        "id": "B",
+        "text": "Patrón de poda de contexto que elimina el contenido de cada subtarea cuando el agente avanza."
+      },
+      {
+        "id": "C",
+        "text": "Patrón de memoria que guarda todo el historial de investigación antes de iniciar cualquier subtarea."
+      },
+      {
+        "id": "D",
+        "text": "Un único loop de tool use con todas las herramientas posibles para todas las subtareas."
+      }
+    ],
+    "explanation": "Por qué es correcta: El orquestador descompone el trabajo, delega en subagentes y consolida sus resultados.\nPor qué B es la trampa principal: Pruning es una tecnica valida para contexto, pero la pregunta pide delegar subtareas a especialistas y consolidarlas: eso es orquestacion."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-21": {
+    "question": "Diseñas una aplicación Claude que mantiene sesiones de usuario en conversaciones multi-turn. El equipo quiere definir cuándo expiran las sesiones, cómo se resetea el estado y cómo impedir que contexto obsoleto se filtre a conversaciones nuevas. ¿Cómo diseñarías el ciclo de vida de sesión?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Definir expiración explícita, pero confiar en que el usuario inicie una conversación nueva cuando quiera contexto fresco, sin resets automáticos."
+      },
+      {
+        "id": "B",
+        "text": "Definir un único timeout corto para todas las conversaciones y tratarlo como el mecanismo completo de ciclo de vida."
+      },
+      {
+        "id": "C",
+        "text": "Definir reglas explícitas de expiración, triggers de reset de estado y reglas para iniciar sesiones nuevas, evitando fugas de contexto obsoleto."
+      },
+      {
+        "id": "D",
+        "text": "Definir triggers de reset ligados a eventos de la aplicación, aplicados globalmente, sin reglas de expiración por sesión."
+      }
+    ],
+    "explanation": "Por qué es correcta: El ciclo de vida debe definir expiración, resets y creación de sesiones nuevas para evitar contexto obsoleto.\nPor qué A es la trampa principal: Tiene expiracion, pero deja el reset fresco en manos del usuario. Sin triggers automaticos, el contexto viejo puede filtrarse."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-22": {
+    "question": "Tu agente Claude tiene una herramienta que recupera registros de clientes. A veces la llama con argumentos que el esquema no declara y el servicio downstream devuelve error. Un compañero propone aflojar el esquema para aceptar cualquier argumento que produzca el modelo. ¿Cómo responderías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Mantener el esquema estricto, validar argumentos antes del dispatch y devolver un error estructurado para que el agente pueda reintentar."
+      },
+      {
+        "id": "B",
+        "text": "Eliminar el esquema y confiar en que el servicio downstream rechace las llamadas inválidas."
+      },
+      {
+        "id": "C",
+        "text": "Agregar una instrucción en el system prompt para que el modelo produzca argumentos conformes al esquema y usar el prompt como mecanismo principal."
+      },
+      {
+        "id": "D",
+        "text": "Aflojar el esquema como propone el compañero para que el servicio reciba todas las llamadas del agente."
+      }
+    ],
+    "explanation": "Por qué es correcta: El contrato de la herramienta debe permanecer estricto. Los argumentos inválidos se bloquean antes de llegar al servicio y se devuelve un error útil para reintentar.\nPor qué C es la trampa principal: Instruir al modelo para respetar el schema ayuda, pero es probabilistico. El schema estricto y la validacion son el mecanismo de enforcement."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-23": {
+    "question": "El equipo debate entre integrar directamente con la API de Claude o usar una capa de abstracción de terceros compatible con múltiples proveedores LLM. Todos los casos actuales y previstos usan Claude, nadie pide portabilidad y el roadmap no contempla multi-provider durante dos años. La abstracción añade aproximadamente 15% de complejidad y otra dependencia. ¿Qué recomendarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Integración directa con Claude mediante su SDK, porque no existe necesidad multi-provider y la abstracción añade complejidad sin retorno."
+      },
+      {
+        "id": "B",
+        "text": "Construir una capa multi-provider propia para controlar todos los detalles de la abstracción."
+      },
+      {
+        "id": "C",
+        "text": "Usar la capa de terceros porque la portabilidad multi-provider siempre aporta flexibilidad futura."
+      },
+      {
+        "id": "D",
+        "text": "Usar ambos caminos en paralelo en producción y comparar cuál rinde mejor con el tiempo."
+      }
+    ],
+    "explanation": "Por qué es correcta: Sin una necesidad real de portabilidad, introducir una abstracción multiproveedor sería complejidad prematura.\nPor qué C es la trampa principal: La portabilidad futura suena arquitectonicamente elegante, pero sin necesidad prevista agrega 15% de complejidad y otra dependencia: YAGNI."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-24": {
+    "question": "Construyes una aplicación Claude que debe mostrar la salida a los usuarios a medida que se genera, sin esperar a que termine la respuesta completa. ¿Qué mecanismo de la API usarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Batch API, que entrega respuestas completas con retraso y está orientada a workloads no interactivos."
+      },
+      {
+        "id": "B",
+        "text": "Structured JSON output, que entrega la respuesta después de finalizar la estructura JSON completa."
+      },
+      {
+        "id": "C",
+        "text": "Streaming responses, que entregan tokens incrementalmente para que el usuario vea la salida progresivamente."
+      },
+      {
+        "id": "D",
+        "text": "Prompt caching, que reduce costes de futuras solicitudes pero no cambia el tiempo de entrega de la primera respuesta."
+      }
+    ],
+    "explanation": "Por qué es correcta: Streaming permite mostrar la respuesta progresivamente conforme se generan los tokens.\nPor qué B es la trampa principal: Structured output controla la forma de la respuesta, no que el usuario la reciba token a token. Para eso se necesita streaming."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-25": {
+    "question": "Ejecutas Claude Code dentro de un pipeline automatizado de integración continua. El pipeline necesita ejecutar tareas bien definidas sin pedir confirmación y capturar la salida para procesamiento posterior. ¿Cómo lo configurarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Ejecutar Claude Code en modo interactivo y hacer que un desarrollador apruebe manualmente cada confirmación."
+      },
+      {
+        "id": "B",
+        "text": "Ejecutar Claude Code en modo headless con los permisos necesarios configurados en settings.json y capturar la salida para el procesamiento downstream."
+      },
+      {
+        "id": "C",
+        "text": "Desactivar globalmente los prompts de confirmación de Claude Code en todos los entornos para que el pipeline nunca se interrumpa."
+      },
+      {
+        "id": "D",
+        "text": "Sustituir Claude Code por otra herramienta que no necesite configuración para operar sin confirmaciones."
+      }
+    ],
+    "explanation": "Por qué es correcta: Un pipeline CI necesita ejecución no interactiva, permisos preconfigurados y salida capturable.\nPor qué C es la trampa principal: Desactivar confirmaciones globalmente parece resolver CI rapido, pero elimina controles en todos los entornos. Headless + permisos acotados es mas seguro."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-26": {
+    "question": "Tu aplicación Claude usa una salida estructurada consumida por código downstream. El equipo quiere manejar de forma segura salidas malformadas o inesperadas para que no provoquen crashes. ¿Cuál es la mejor opción?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Descartar silenciosamente cualquier salida que no cumpla las expectativas."
+      },
+      {
+        "id": "B",
+        "text": "Hacer crash ante cualquier salida inesperada y exigir recuperación manual."
+      },
+      {
+        "id": "C",
+        "text": "Usar la salida tal cual y dejar el enforcement del esquema para una etapa posterior de producción."
+      },
+      {
+        "id": "D",
+        "text": "Aplicar defensive parsing para manejar campos inesperados, valores faltantes y tipos incorrectos que de otro modo podrían hacer fallar el código downstream."
+      }
+    ],
+    "explanation": "Por qué es correcta: El consumidor debe tolerar y gestionar entradas inesperadas en lugar de asumir que toda salida será perfecta.\nPor qué A es la trampa principal: Descartar silenciosamente evita un crash, pero oculta el error y puede perder resultados. Defensive parsing permite degradacion controlada."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-27": {
+    "question": "Un compañero te pide explicar la diferencia entre context engineering y prompt engineering en una aplicación Claude con tareas largas y de varios pasos. ¿Cómo describirías la diferencia?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Prompt engineering diseña prompts individuales para obtener salidas concretas, mientras context engineering gestiona cómo fluye la información entre turnos y etapas y mantiene visible el estado relevante."
+      },
+      {
+        "id": "B",
+        "text": "Prompt engineering es el término antiguo y context engineering es el término nuevo que lo reemplazó."
+      },
+      {
+        "id": "C",
+        "text": "Prompt engineering se centra en la respuesta del modelo y context engineering solo en la entrada del usuario a lo largo de muchas sesiones."
+      },
+      {
+        "id": "D",
+        "text": "Ambos tratan el contenido que recibe Claude y pueden agruparse como una sola práctica porque usan técnicas parecidas."
+      }
+    ],
+    "explanation": "Por qué es correcta: Prompt engineering diseña instrucciones concretas; context engineering decide qué información está disponible y cómo fluye durante todo el proceso.\nPor qué D es la trampa principal: Hay tecnicas solapadas, pero no son lo mismo: prompt engineering diseña instrucciones puntuales; context engineering gestiona estado y flujo entre pasos."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-28": {
+    "question": "La política de contenido de una aplicación Claude define categorías que nunca debe producir. Actualmente no hay un mecanismo de enforcement y aparecen contenidos prohibidos en las salidas. ¿Cómo harías cumplir la política?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Pedir a los usuarios que reporten las violaciones después de recibirlas."
+      },
+      {
+        "id": "B",
+        "text": "Hacer que el modelo revise sus propias respuestas contra la política y las reescriba si las considera no conformes."
+      },
+      {
+        "id": "C",
+        "text": "Ampliar el system prompt con instrucciones y ejemplos explícitos para todas las categorías prohibidas y usarlo como mecanismo de enforcement."
+      },
+      {
+        "id": "D",
+        "text": "Agregar filtrado determinista de salida que verifique cada respuesta contra la política antes de que llegue al usuario."
+      }
+    ],
+    "explanation": "Por qué es correcta: Cuando una regla debe cumplirse siempre, conviene una capa externa de enforcement que no dependa solo del comportamiento probabilístico del modelo.\nPor qué C es la trampa principal: Un system prompt muy explicito puede reducir violaciones, pero no es una barrera deterministica para una politica de \"nunca\"."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-29": {
+    "question": "Debes elegir entre comunicación STDIO y HTTP para un servidor MCP que será invocado por una sesión de Claude Code ejecutándose localmente. ¿Qué patrón usarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar polling HTTP contra el servidor MCP como sustituto de los patrones estándar de comunicación MCP."
+      },
+      {
+        "id": "B",
+        "text": "Usar HTTP porque siempre es preferible a STDIO en cualquier contexto."
+      },
+      {
+        "id": "C",
+        "text": "STDIO, porque es adecuado para comunicación entre procesos locales y evita configuración de red innecesaria."
+      },
+      {
+        "id": "D",
+        "text": "Usar STDIO y HTTP simultáneamente para redundancia."
+      }
+    ],
+    "explanation": "Por qué es correcta: Para procesos locales, STDIO es más simple y evita levantar puertos o infraestructura de red innecesaria.\nPor qué B es la trampa principal: HTTP es familiar y general, pero no es siempre mejor. Para un proceso MCP local invocado por Claude Code, STDIO evita red innecesaria."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-30": {
+    "question": "Debes explicar a un stakeholder por qué ejecutar dos veces el mismo prompt de Claude puede producir resultados ligeramente distintos. Le preocupa que esto signifique que la aplicación está rota. ¿Qué explicarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Decir que es un bug y crear un ticket para corregirlo en la próxima versión."
+      },
+      {
+        "id": "B",
+        "text": "Decir que la variación se debe a latencia de red y que una red más rápida producirá respuestas más consistentes."
+      },
+      {
+        "id": "C",
+        "text": "Decir que se debe a que Anthropic actualiza Claude continuamente y que fijar un snapshot eliminará totalmente la variación."
+      },
+      {
+        "id": "D",
+        "text": "Explicar que los LLM son no deterministas por defecto debido al sampling y describir cómo la aplicación gestiona la variabilidad mediante validación, retries o ajuste de temperatura."
+      }
+    ],
+    "explanation": "Por qué es correcta: La variabilidad es una característica normal de generación probabilística y debe gestionarse con controles de aplicación.\nPor qué C es la trampa principal: Fijar una version reduce cambios entre releases, pero no elimina la variabilidad probabilistica de generacion del mismo modelo."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-31": {
+    "question": "El prompt de la aplicación fue escrito hace meses. Los evals muestran buen rendimiento en casos comunes, pero bajo rendimiento en una categoría de entradas cuyo volumen está creciendo. ¿Cómo actuarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Reemplazar el prompt por uno nuevo centrado en la categoría débil, aceptando cualquier cambio en el rendimiento de casos comunes."
+      },
+      {
+        "id": "B",
+        "text": "Iterar sobre el prompt para mejorar esa categoría, validar el cambio con evals y seguir refinando según los resultados."
+      },
+      {
+        "id": "C",
+        "text": "Crear una aplicación Claude separada con otro prompt para esa categoría y no tocar el prompt original."
+      },
+      {
+        "id": "D",
+        "text": "Advertir a los usuarios que eviten esa categoría de entradas."
+      }
+    ],
+    "explanation": "Por qué es correcta: Las mejoras de prompt deben basarse en evidencia de evals y validarse para evitar regresiones en casos comunes.\nPor qué A es la trampa principal: Atacar directamente el caso debil parece correcto, pero reemplazar el prompt de golpe puede degradar los casos comunes. Hay que iterar y medir con evals."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-32": {
+    "question": "Configuras una aplicación Claude con conversaciones multi-turn y solicitudes puntuales. Quieres usar caching para reducir costes de tokens cuando aplique. Un compañero sugiere cachear también la salida del modelo. ¿A qué aplicarías prompt caching?",
+    "options": [
+      {
+        "id": "A",
+        "text": "A nada, porque prompt caching no reduce costes cuando una aplicación mezcla conversaciones y solicitudes puntuales."
+      },
+      {
+        "id": "B",
+        "text": "Solo a la entrada del usuario porque es la parte que más varía."
+      },
+      {
+        "id": "C",
+        "text": "A las partes estáticas del prompt que se repiten entre solicitudes, como system prompts, instrucciones o contexto compartido."
+      },
+      {
+        "id": "D",
+        "text": "A la salida del modelo, reutilizando respuestas completas para consultas futuras similares."
+      }
+    ],
+    "explanation": "Por qué es correcta: Prompt caching reutiliza partes repetidas del input; cachear respuestas completas es otro mecanismo distinto a nivel de aplicación.\nPor qué D es la trampa principal: Cachear respuestas puede existir a nivel de aplicacion, pero no es prompt caching. Prompt caching reutiliza prefijos de entrada repetidos."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-33": {
+    "question": "Debes elegir entre modelos Claude para una tarea. El equipo ha identificado tres dimensiones de tradeoff: calidad, latencia y coste. ¿Cuál es el modelo correcto?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Elegir primero el que cumpla la latencia y después comprobar calidad y coste."
+      },
+      {
+        "id": "B",
+        "text": "El modelo que cumpla conjuntamente los requisitos de calidad, latencia y coste, entendiendo que mejorar una dimensión suele afectar a las otras."
+      },
+      {
+        "id": "C",
+        "text": "Elegir el que cumpla el coste dentro de un presupuesto de latencia y validar la calidad después de seleccionar el modelo."
+      },
+      {
+        "id": "D",
+        "text": "Elegir el que cumpla calidad y latencia y revisar el coste por separado posteriormente."
+      }
+    ],
+    "explanation": "Por qué es correcta: La elección debe optimizar el equilibrio entre las tres dimensiones, no una sola de forma aislada.\nPor qué A es la trampa principal: Priorizar latencia primero introduce un sesgo artificial. La seleccion debe cumplir calidad, latencia y coste como un conjunto de tradeoffs."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-34": {
+    "question": "La aplicación Claude del equipo ha crecido durante seis meses y el código que maneja prompts acumula duplicación y flujo de control enredado. Funciona, pero cada vez cuesta más agregar funcionalidades. ¿Qué harías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Mover todo el código de prompts a una sola función grande para reducir el número de archivos."
+      },
+      {
+        "id": "B",
+        "text": "Refactorizar pequeños trozos dentro de cada ticket de feature, tratando la limpieza como efecto secundario del trabajo funcional."
+      },
+      {
+        "id": "C",
+        "text": "Seguir agregando funcionalidades y posponer una refactorización para dos ciclos de release más adelante."
+      },
+      {
+        "id": "D",
+        "text": "Planificar una refactorización dedicada para consolidar lógica duplicada, separar responsabilidades y simplificar el flujo antes de añadir nuevas funcionalidades."
+      }
+    ],
+    "explanation": "Por qué es correcta: Cuando la deuda técnica ya frena el desarrollo, conviene una refactorización estructural antes de seguir acumulando complejidad.\nPor qué B es la trampa principal: Refactor incremental suele ser buena practica, pero aqui la deuda ya hace dificil agregar features; se justifica un refactor estructural dedicado."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-35": {
+    "question": "Construyes un agente que debe llamar varias APIs internas y una base de datos de forma estructurada y repetible. El equipo eligió Claude Agent SDK para no construir un loop custom. ¿Cómo configurarías herramientas y ejecución?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar la interfaz de herramientas del SDK pero escribir el loop y la gestión de historial en código propio."
+      },
+      {
+        "id": "B",
+        "text": "Usar la interfaz de herramientas del SDK y dejar que el SDK gestione loop, dispatch e historial."
+      },
+      {
+        "id": "C",
+        "text": "Llamar directamente a Messages API y hacer que el modelo escriba sus tool calls como texto."
+      },
+      {
+        "id": "D",
+        "text": "Usar herramientas y loop del SDK, pero guardar el historial en una base de datos separada del equipo."
+      }
+    ],
+    "explanation": "Por qué es correcta: Si el objetivo de adoptar el SDK es evitar un loop propio, se aprovechan sus mecanismos estándar de herramientas, dispatch e historial.\nPor qué D es la trampa principal: Persistir history en una BD puede ser valido si existe ese requisito, pero el escenario no lo pide; reintroduce complejidad que el Agent SDK ya resuelve."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-36": {
+    "question": "Un compañero pregunta por qué la aplicación Claude a veces repite literalmente texto del prompt en la respuesta y otras veces lo parafrasea. Sospecha un bug en la construcción de la solicitud. ¿Cómo responderías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Confirmar que es un bug y empezar a investigar qué parte de la aplicación genera prompts inconsistentes."
+      },
+      {
+        "id": "B",
+        "text": "Explicar que los LLM generan token a token y que la variación entre repetir o parafrasear contenido del prompt es una propiedad de la generación, no necesariamente un bug."
+      },
+      {
+        "id": "C",
+        "text": "Decir que la aplicación está enviando dos prompts distintos y proponer fijar una sola versión del system prompt."
+      },
+      {
+        "id": "D",
+        "text": "Decir que depende del modelo Claude que atiende la solicitud y recomendar fijar una única versión para obtener consistencia."
+      }
+    ],
+    "explanation": "Por qué es correcta: Repetir o parafrasear partes del prompt puede variar entre ejecuciones sin que la aplicación esté construyendo mal la solicitud.\nPor qué C es la trampa principal: Asume que existen dos prompts distintos sin evidencia. El mismo prompt puede aparecer literal o parafraseado por la naturaleza generativa del LLM."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-37": {
+    "question": "Configuras la gestión de configuración para un nuevo proyecto Claude Code. El equipo usará archivos CLAUDE.md y settings.json para controlar el comportamiento y quieres que los cambios queden rastreados y sean revisables. ¿Qué enfoque usarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Versionar CLAUDE.md y settings.json en un repositorio separado del código fuente para que la configuración evolucione de forma independiente."
+      },
+      {
+        "id": "B",
+        "text": "Versionar CLAUDE.md y settings.json junto con el código fuente del proyecto y revisar los cambios mediante el flujo normal de pull requests."
+      },
+      {
+        "id": "C",
+        "text": "Duplicar CLAUDE.md y settings.json en varios repositorios para tener redundancia y evitar una única fuente de verdad."
+      },
+      {
+        "id": "D",
+        "text": "Versionar CLAUDE.md junto al código, pero guardar settings.json en un repositorio separado."
+      }
+    ],
+    "explanation": "Por qué es correcta: La configuración afecta al comportamiento del proyecto y debe evolucionar, auditarse y revisarse junto con el código.\nPor qué A es la trampa principal: Separar configuracion en otro repo parece limpio, pero puede desincronizar comportamiento y codigo. Conviene versionarlos y revisarlos juntos."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-38": {
+    "question": "Una aplicación Claude a veces se niega a responder preguntas que deberían estar dentro de alcance, incluso preguntas que antes contestó correctamente. Quieres investigarlo. ¿Cuál es el primer paso?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Probar si eliminar o ajustar las instrucciones resuelve el comportamiento."
+      },
+      {
+        "id": "B",
+        "text": "Identificar las preguntas rechazadas y compararlas con preguntas previamente respondidas para ver qué cambió entre interacciones exitosas y rechazadas."
+      },
+      {
+        "id": "C",
+        "text": "Examinar las trazas de las solicitudes rechazadas para identificar qué dispara el rechazo: patrones de entrada, contenido del system prompt u otro contexto."
+      },
+      {
+        "id": "D",
+        "text": "Analizar en los logs si los rechazos se agrupan por tipos de entrada, preguntas o periodos de tiempo."
+      }
+    ],
+    "explanation": "Por qué es correcta: Antes de cambiar prompts o parámetros conviene inspeccionar la evidencia completa de las ejecuciones rechazadas.\nPor qué B es la trampa principal: Comparar exitos y rechazos es util, pero antes conviene ver la traza completa de cada rechazo para identificar el trigger exacto y el contexto efectivo."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-39": {
+    "question": "Tu aplicación Claude produce resultados inconsistentes para entradas similares incluso usando el mismo modelo y prompt. Quieres depurar el problema sistemáticamente. ¿Qué harías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Reintentar cada solicitud con salida inesperada y registrar los resultados para ver si las ejecuciones convergen."
+      },
+      {
+        "id": "B",
+        "text": "Bajar la temperatura y volver a ejecutar las entradas inconsistentes para comprobar si disminuye la variabilidad."
+      },
+      {
+        "id": "C",
+        "text": "Asumir que la inconsistencia es no determinismo normal del LLM y documentarla como característica aceptada."
+      },
+      {
+        "id": "D",
+        "text": "Capturar trazas completas de entrada, system prompt, mensajes, salida del modelo y parámetros, y comparar ejecuciones consistentes e inconsistentes."
+      }
+    ],
+    "explanation": "Por qué es correcta: La depuración sistemática requiere trazabilidad completa y comparación entre ejecuciones buenas y problemáticas.\nPor qué B es la trampa principal: Bajar temperature puede reducir variacion, pero es una mitigacion. Para depurar sistematicamente primero se capturan y comparan trazas completas."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-40": {
+    "question": "Tu aplicación Claude funciona bien con entradas típicas pero falla en casos borde. Tienes varios ejemplos etiquetados de edge cases con la respuesta deseada. ¿Cuál es la mejor forma de usar esos ejemplos?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Advertir a los usuarios que eviten enviar esos casos borde."
+      },
+      {
+        "id": "B",
+        "text": "Guardar los ejemplos en una base de datos para que el modelo los encuentre durante inferencia."
+      },
+      {
+        "id": "C",
+        "text": "Agregar los ejemplos etiquetados al prompt como few-shot examples para que el modelo aprenda el patrón esperado."
+      },
+      {
+        "id": "D",
+        "text": "Entrenar un modelo custom con esos ejemplos y sustituir la integración actual."
+      }
+    ],
+    "explanation": "Por qué es correcta: Los ejemplos etiquetados son adecuados para few-shot prompting y muestran directamente el patrón esperado.\nPor qué B es la trampa principal: RAG suena sofisticado, pero con varios ejemplos etiquetados concretos la via directa es few-shot; una base vectorial seria complejidad innecesaria."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-41": {
+    "question": "Construyes una aplicación Claude que necesita mantener una conexión persistente con un servicio que transmite actualizaciones en tiempo real. ¿Qué patrón de comunicación usarías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Una única solicitud HTTP larga que el servidor mantenga abierta indefinidamente, sin framing estándar de WebSocket."
+      },
+      {
+        "id": "B",
+        "text": "Comunicación basada en archivos, donde el servicio escribe actualizaciones en disco y la aplicación hace polling del sistema de archivos."
+      },
+      {
+        "id": "C",
+        "text": "WebSocket, porque está diseñado para comunicación bidireccional, persistente y en tiempo real entre cliente y servicio."
+      },
+      {
+        "id": "D",
+        "text": "Polling HTTP con solicitudes cortas repetidas, abriendo una nueva conexión cada vez."
+      }
+    ],
+    "explanation": "Por qué es correcta: WebSocket mantiene un canal persistente y bidireccional, adecuado para actualizaciones en tiempo real.\nPor qué A es la trampa principal: Un HTTP largo puede mantener una conexion, pero no ofrece de forma estandar la comunicacion bidireccional persistente para la que WebSocket fue disenado."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-42": {
+    "question": "Tu aplicación Claude tiene workflows de varios pasos donde la salida de cada herramienta solo se necesita brevemente. La salida acumulada de herramientas está llenando la ventana de contexto con contenido que ya no es relevante. ¿Qué harías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Aplicar prompt caching a las salidas acumuladas para no volver a pagar por ellas en cada paso."
+      },
+      {
+        "id": "B",
+        "text": "Mantener indefinidamente todas las salidas de herramientas para conservar el registro completo."
+      },
+      {
+        "id": "C",
+        "text": "Aplicar tool output pruning para eliminar las salidas que ya no necesitan las etapas posteriores."
+      },
+      {
+        "id": "D",
+        "text": "Cambiar a un modelo Claude más pequeño que procese contexto de forma más eficiente."
+      }
+    ],
+    "explanation": "Por qué es correcta: La poda reduce ruido, coste y uso de ventana de contexto eliminando resultados que ya cumplieron su función.\nPor qué A es la trampa principal: Prompt caching puede ahorrar coste de prefijos repetidos, pero no libera espacio de la ventana de contexto. El problema es acumulacion, no facturacion."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-43": {
+    "question": "El equipo de producto describe una nueva funcionalidad en términos de negocio: “los agentes deberían ayudar a nuestros analistas a producir memos para clientes más rápido”. Debes convertirlo en requisitos técnicos accionables. ¿Cuál sería tu primer paso?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Revisar funcionalidades similares construidas internamente o en la industria y usar esos precedentes para definir la solución."
+      },
+      {
+        "id": "B",
+        "text": "Interpretar directamente los requisitos funcionales y de infraestructura implícitos en el objetivo de negocio."
+      },
+      {
+        "id": "C",
+        "text": "Preguntar a los analistas cómo es su proceso actual de producción de memos para identificar dónde Claude podría aportar valor."
+      },
+      {
+        "id": "D",
+        "text": "Revisar capacidades y tiers de modelos y elegir el que mejor soporte la redacción de memos."
+      }
+    ],
+    "explanation": "Por qué es correcta: Antes de diseñar la solución técnica conviene comprender el proceso real, sus cuellos de botella y dónde puede aportar valor Claude.\nPor qué B es la trampa principal: Parece exactamente el siguiente paso tecnico, pero antes hay que entender el proceso actual de los analistas para convertir el objetivo de negocio en requisitos correctos."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-44": {
+    "question": "Tu equipo usa Claude Code en varios repositorios. Quieres que las reglas generales y estándares de código apliquen a todos, mientras otras reglas solo a repositorios concretos. Actualmente duplican instrucciones en cada CLAUDE.md. ¿Cómo lo resolverías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar una jerarquía de CLAUDE.md que aplique estándares generales en un nivel amplio y contexto específico dentro del CLAUDE.md local de cada repositorio."
+      },
+      {
+        "id": "B",
+        "text": "Dejar de usar CLAUDE.md y pedir a cada desarrollador que configure Claude Code manualmente por proyecto."
+      },
+      {
+        "id": "C",
+        "text": "Mover todas las instrucciones a un sitio de documentación que los desarrolladores consulten durante las sesiones."
+      },
+      {
+        "id": "D",
+        "text": "Usar el CLAUDE.md de un único repositorio como fuente central y enlazarlo desde todos los demás."
+      }
+    ],
+    "explanation": "Por qué es correcta: Una jerarquía permite centralizar reglas generales y mantener las particularidades en cada repositorio sin duplicación.\nPor qué D es la trampa principal: Una fuente central enlazada parece evitar duplicacion, pero la jerarquia de CLAUDE.md es el mecanismo nativo para aplicar reglas globales y locales por alcance."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-45": {
+    "question": "Escribes un system prompt para una aplicación Claude que debe producir una forma JSON específica. El sistema downstream rechazará cualquier salida que no coincida con el esquema. ¿Qué debe hacer el prompt?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Decir a Claude que use el formato que considere más apropiado para cada solicitud."
+      },
+      {
+        "id": "B",
+        "text": "Incluir restricciones explícitas que describan el esquema JSON requerido e indicar que produzca únicamente salida que coincida con ese esquema."
+      },
+      {
+        "id": "C",
+        "text": "No mencionar el formato y confiar en post-procesamiento para remodelar la respuesta."
+      },
+      {
+        "id": "D",
+        "text": "Indicar que a veces devuelva JSON y otras texto libre para cubrir ambos formatos."
+      }
+    ],
+    "explanation": "Por qué es correcta: El prompt debe especificar claramente el contrato de salida y prohibir contenido fuera de la estructura requerida.\nPor qué C es la trampa principal: El post-procesado puede reparar formato, pero la primera defensa debe ser un contrato explicito en el prompt; de lo contrario se genera variabilidad innecesaria."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-46": {
+    "question": "Un compañero pregunta por qué las herramientas de tu agente Claude incluyen descripciones detalladas aunque el nombre ya parezca descriptivo. Propone eliminarlas para simplificar definiciones. ¿Cómo responderías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Aceptar, porque el nombre de la herramienta es suficiente para que el modelo siempre elija correctamente."
+      },
+      {
+        "id": "B",
+        "text": "Sustituir las descripciones por llamadas de ejemplo y considerar que los ejemplos reemplazan completamente la descripción."
+      },
+      {
+        "id": "C",
+        "text": "Explicar que el modelo usa la descripción para decidir cuándo llamar la herramienta y que las descripciones desambiguán casos donde el nombre no basta."
+      },
+      {
+        "id": "D",
+        "text": "Mover las descripciones a un archivo de documentación separado para mantener definiciones cortas."
+      }
+    ],
+    "explanation": "Por qué es correcta: Las descripciones son parte de la señal de selección de herramientas y ayudan a diferenciar casos de uso similares.\nPor qué B es la trampa principal: Los ejemplos ayudan, pero no sustituyen la descripcion semantica que el modelo usa para decidir cuando una herramienta es adecuada."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-47": {
+    "question": "Tu aplicación Claude realiza muchas llamadas API durante horario laboral y muy pocas de noche. El equipo está preocupado por los rate limits en horas punta y quiere entender cómo se aplican. ¿Cómo procederías?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Analizar patrones de tráfico y distribuir las solicitudes más uniformemente durante el horario laboral."
+      },
+      {
+        "id": "B",
+        "text": "Medir el tamaño medio de payloads y consolidar solicitudes para reducir el número total de llamadas."
+      },
+      {
+        "id": "C",
+        "text": "Revisar streaming y migrar las llamadas punta a streaming para reducir exposición a rate limits."
+      },
+      {
+        "id": "D",
+        "text": "Identificar los rate limits reales, diseñar la aplicación para mantenerse dentro de ellos en horas punta y usar exponential backoff cuando se alcancen."
+      }
+    ],
+    "explanation": "Por qué es correcta: Primero se conocen los límites reales; luego se controla el tráfico y se aplican reintentos con backoff ante throttling.\nPor qué A es la trampa principal: Suavizar trafico puede ser util, pero sin conocer primero los limites reales no puedes saber que throughput es seguro ni como reaccionar al throttling."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-48": {
+    "question": "El equipo prepara un cambio de configuración que actualiza varias versiones de prompts en una aplicación utilizada por múltiples sistemas downstream. Se probó en staging, pero no se evaluó el impacto en cada consumidor. ¿Qué harías antes del rollout?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Avisar a los propietarios de sistemas downstream y programar el despliegue para la semana siguiente sin análisis formal de impacto."
+      },
+      {
+        "id": "B",
+        "text": "Desplegar solo a los sistemas incluidos explícitamente en staging y posponer los demás para otra release."
+      },
+      {
+        "id": "C",
+        "text": "Evaluar el impacto de configuración en cada sistema downstream antes del rollout y coordinar con sus responsables cuando sea necesario."
+      },
+      {
+        "id": "D",
+        "text": "Documentar los cambios en el changelog y proceder, considerando staging como evidencia suficiente para todos los consumidores."
+      }
+    ],
+    "explanation": "Por qué es correcta: Staging no sustituye un análisis de impacto por consumidor. Hay que verificar compatibilidad y coordinar cambios antes del despliegue.\nPor qué D es la trampa principal: Staging genera confianza, pero no prueba automaticamente todos los contratos downstream. Falta el analisis de impacto por consumidor."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-49": {
+    "question": "Un ingeniero pide al agente identificar rutas de código sin pruebas en un módulo legacy de procesamiento de pagos con 45 archivos. Tras leer los primeros 8, el agente pierde precisión, olvida patrones ya discutidos y aún no encuentra todos los tests ni los flujos críticos. ¿Cuál es el enfoque más efectivo para completar la investigación?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Documentar todos los hallazgos en un resumen, limpiar completamente el contexto y usar ese informe como única referencia para continuar."
+      },
+      {
+        "id": "B",
+        "text": "Usar /clear y volver a leer solo los archivos más críticos descubiertos, guardando hallazgos clave en un scratchpad persistente entre resets de contexto."
+      },
+      {
+        "id": "C",
+        "text": "Cambiar a Grep para buscar nombres de funciones concretas en lugar de leer archivos completos, reduciendo el contenido cargado en contexto."
+      },
+      {
+        "id": "D",
+        "text": "Crear subagentes para preguntas específicas —por ejemplo, localizar todos los tests de pagos o trazar dependencias del flujo de reembolsos— mientras el agente principal coordina hallazgos y conserva la visión global."
+      }
+    ],
+    "explanation": "Por qué es correcta: delegar líneas de investigación concretas a subagentes evita seguir saturando el contexto principal y permite que el agente coordinador conserve la visión global.\nPor qué B es la trampa principal: limpiar y releer selectivamente sí ayuda con el contexto, pero sigue siendo un enfoque secuencial que puede volver a saturarse y perder conexiones entre líneas de investigación."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-50": {
+    "question": "Un ingeniero envía dos solicitudes. La A: renombrar getUserData a fetchUserProfile en todos sus usos. La B: mejorar el manejo de errores de todo un módulo de procesamiento de datos, añadiendo try/catch, mensajes útiles y evitando corrupción silenciosa. ¿En cuál mejora más la calidad un workflow explícito de varias fases como analizar -> proponer -> implementar con revisión?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Solicitud A, el cambio de nombre de la función."
+      },
+      {
+        "id": "B",
+        "text": "Ambas se benefician por igual."
+      },
+      {
+        "id": "C",
+        "text": "Solicitud B, la mejora del manejo de errores."
+      },
+      {
+        "id": "D",
+        "text": "Ninguna se beneficia de forma significativa."
+      }
+    ],
+    "explanation": "Por qué es correcta: la mejora de manejo de errores requiere analizar el flujo, proponer una estrategia, implementar y revisar; es una tarea abierta con decisiones de diseño.\nPor qué B es la trampa principal: un rename mecánico no necesita el mismo nivel de fases; decir que ambas se benefician igual ignora la diferencia de complejidad."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-51": {
+    "question": "Has configurado un agente Claude con tres servidores MCP: uno para Git, otro para Jira y otro para búsqueda de documentación. Si el usuario pide crear una rama para JIRA-123 y agregar enlaces de documentación al ticket, ¿cómo accede el agente a las herramientas de esos servidores?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Las herramientas de todos los servidores MCP configurados se descubren al conectarse y quedan disponibles simultáneamente para el agente."
+      },
+      {
+        "id": "B",
+        "text": "Debes indicar qué servidor MCP usar en cada turno y el agente solo puede acceder a uno por vez."
+      },
+      {
+        "id": "C",
+        "text": "El agente consulta los servidores secuencialmente y enruta cada llamada según prefijos del nombre de la herramienta."
+      },
+      {
+        "id": "D",
+        "text": "El agente selecciona automáticamente el servidor más relevante y carga únicamente las herramientas de ese servidor."
+      }
+    ],
+    "explanation": "Por qué es correcta: Claude puede tener disponibles simultáneamente las tools de todos los servidores MCP configurados y elegir entre ellas según la tarea.\nPor qué D es la trampa principal: suena eficiente cargar solo un servidor relevante, pero MCP no funciona como un selector exclusivo de servidor por petición."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-52": {
+    "question": "Un ingeniero pide entender cómo funciona una capa de caché antes de agregar un nuevo trigger de invalidación. Un Grep inicial muestra lógica repartida en 15 archivos, incluyendo decorators, middleware y clases de servicio, con unas 8.000 líneas. ¿Cuál es el siguiente paso más efectivo para construir entendimiento sin saturar contexto?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar Read para cargar secuencialmente los 15 archivos y construir una comprensión completa de toda la implementación."
+      },
+      {
+        "id": "B",
+        "text": "Usar Glob para encontrar patrones de archivos de caché, leer primero los más grandes y luego los pequeños para cubrir huecos."
+      },
+      {
+        "id": "C",
+        "text": "Buscar con Grep patrones como invalidate y expire y leer solo esos rangos de líneas con mínimo contexto."
+      },
+      {
+        "id": "D",
+        "text": "Analizar imports y jerarquías de clases para identificar la clase base de caché, leer su interfaz y luego seguir implementaciones concretas de invalidación."
+      }
+    ],
+    "explanation": "Por qué es correcta: empezar por la abstracción/base y seguir jerarquías e imports construye un modelo mental del sistema antes de profundizar en implementaciones concretas.\nPor qué C es la trampa principal: buscar invalidate/expire parece eficiente, pero puede omitir piezas arquitectónicas necesarias para entender por qué y desde dónde se invalida."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-53": {
+    "question": "La herramienta de exploración del codebase guarda IDs de sesión para continuar investigaciones. Ayer un ingeniero pasó una hora analizando un módulo legacy de autenticación y construyó contexto sobre arquitectura y dependencias. Hoy quiere continuar; solo 3 de los 12 archivos leídos cambiaron durante la noche. ¿Qué enfoque equilibra mejor eficiencia y precisión?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Reanudar la sesión sin informar al agente sobre los archivos cambiados."
+      },
+      {
+        "id": "B",
+        "text": "Empezar una sesión nueva para garantizar que todo el contexto corresponda al estado actual del código."
+      },
+      {
+        "id": "C",
+        "text": "Reanudar la sesión e informar qué archivos específicos cambiaron para reanalizarlos de forma dirigida."
+      },
+      {
+        "id": "D",
+        "text": "Reanudar y hacer que el agente vuelva a leer inmediatamente los 12 archivos analizados."
+      }
+    ],
+    "explanation": "Por qué es correcta: conserva el contexto útil acumulado y reanaliza únicamente los tres archivos que cambiaron, equilibrando frescura y eficiencia.\nPor qué D es la trampa principal: volver a leer los 12 archivos garantiza frescura, pero desperdicia contexto y trabajo sin necesidad."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-54": {
+    "question": "Tras integrar un servidor MCP local con herramientas de análisis como analyze_dependencies y dead_code, observas que el agente sigue usando Grep para preguntas de imports y dependencias, aunque la herramienta MCP sería mejor. La descripción de analyze_dependencies solo dice “Analyzes dependency graph”. ¿Cómo mejorarías de forma más efectiva la selección de herramientas?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Agregar instrucciones de routing en el system prompt indicando que las preguntas de dependencias deben usar MCP y no Grep."
+      },
+      {
+        "id": "B",
+        "text": "Dividir analyze_dependencies en herramientas más granulares como list_imports, resolve_transitive_deps y detect_circular_deps."
+      },
+      {
+        "id": "C",
+        "text": "Quitar Grep mientras el servidor MCP esté conectado para eliminar el solapamiento."
+      },
+      {
+        "id": "D",
+        "text": "Ampliar la descripción de la herramienta MCP detallando capacidades y salidas, por ejemplo imports directos, dependencias transitivas y ciclos."
+      }
+    ],
+    "explanation": "Por qué es correcta: el modelo elige tools a partir de sus descripciones; una descripción rica diferencia claramente un análisis de dependencias de una búsqueda textual con Grep.\nPor qué A es la trampa principal: una regla de routing puede forzar el comportamiento, pero es menos robusta y escalable que describir correctamente la capacidad de la tool."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-55": {
+    "question": "El agente analizó un módulo de servicio complejo, leyó 23 archivos e identificó patrones de manejo de errores. Antes de decidirse, el equipo quiere comparar en profundidad dos estrategias de testing y desarrollarlas de forma independiente. ¿Cómo gestionarías las sesiones?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Exportar los hallazgos clave de la sesión a un archivo y crear dos sesiones nuevas que lo referencien."
+      },
+      {
+        "id": "B",
+        "text": "Continuar en la sesión original, desarrollar primero una estrategia y luego la otra de forma secuencial."
+      },
+      {
+        "id": "C",
+        "text": "Reanudar la sesión de análisis con fork_session, creando una rama separada para cada estrategia."
+      },
+      {
+        "id": "D",
+        "text": "Iniciar dos sesiones nuevas y hacer que cada una vuelva a leer los archivos relevantes."
+      }
+    ],
+    "explanation": "Por qué es correcta: fork_session permite que ambas estrategias partan exactamente del mismo contexto y evolucionen de forma independiente.\nPor qué A es la trampa principal: exportar un resumen conserva parte del conocimiento, pero pierde detalles y relaciones del contexto original."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-56": {
+    "question": "Un ingeniero usó Claude Code ayer durante dos horas para investigar flujos de autenticación en un monolito legacy. Hoy quiere continuar esa investigación concreta, pero desde entonces trabajó en otros tres codebases. Sabe que la sesión se llamaba auth-deep-dive. ¿Cómo debería retomarla?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar --session-id con el UUID del transcript de ayer."
+      },
+      {
+        "id": "B",
+        "text": "Empezar desde cero y volver a leer los mismos archivos."
+      },
+      {
+        "id": "C",
+        "text": "Usar --resume auth-deep-dive para cargar esa sesión específica por nombre."
+      },
+      {
+        "id": "D",
+        "text": "Usar --continue para retomar la conversación más reciente."
+      }
+    ],
+    "explanation": "Por qué es correcta: --resume con el nombre de la sesión permite recuperar exactamente auth-deep-dive aunque haya sesiones más recientes.\nPor qué D es la trampa principal: --continue es cómodo, pero retomaría la conversación más reciente, no necesariamente la investigación deseada."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-57": {
+    "question": "Ayer un ingeniero analizó un módulo legacy de autenticación e identificó dos refactors distintos: extraer un microservicio o refactorizar dentro del monolito. Hoy quiere explorar ambos en profundidad y que el agente proponga cambios de código para cada uno antes de decidir. ¿Cómo estructurarlo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar fork_session para crear dos ramas desde el análisis de ayer, explorando un enfoque en cada una."
+      },
+      {
+        "id": "B",
+        "text": "Reanudar la sesión y explorar ambos enfoques secuencialmente dentro del mismo hilo."
+      },
+      {
+        "id": "C",
+        "text": "Reanudar para el primer enfoque y abrir una sesión nueva para el segundo recreando manualmente el contexto."
+      },
+      {
+        "id": "D",
+        "text": "Abrir dos sesiones nuevas y proporcionar manualmente un resumen del análisis de ayer."
+      }
+    ],
+    "explanation": "Por qué es correcta: cada fork conserva el análisis previo y permite explorar un refactor distinto sin contaminar la otra alternativa.\nPor qué B es la trampa principal: mantener ambos enfoques en el mismo hilo hace que decisiones y supuestos del primero condicionen al segundo."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-58": {
+    "question": "Un desarrollador pide investigar por qué un endpoint API devuelve errores 500 de forma intermitente. El codebase tiene más de 200 archivos y no se sabe qué componentes intervienen. El agente debe seguir el error por routing, middleware, lógica de negocio y base de datos. ¿Qué descomposición de tareas es más efectiva?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Definir de antemano una secuencia fija —buscar patrones de error, leer handlers, revisar queries y middleware— y ejecutar todos los pasos sin importar los hallazgos intermedios."
+      },
+      {
+        "id": "B",
+        "text": "Crear primero un plan exhaustivo de todos los code paths del endpoint antes de leer archivos."
+      },
+      {
+        "id": "C",
+        "text": "Generar dinámicamente subtareas de investigación según lo que descubra en cada paso, adaptando el plan a la nueva información."
+      },
+      {
+        "id": "D",
+        "text": "Ejecutar worker agents en paralelo para investigar las cuatro capas y luego sintetizar sus resultados."
+      }
+    ],
+    "explanation": "Por qué es correcta: en una investigación cuyo camino se desconoce al inicio, cada hallazgo debe determinar las siguientes subtareas y prioridades.\nPor qué D es la trampa principal: paralelizar todas las capas parece rápido, pero puede gastar esfuerzo en componentes que finalmente no participan en el fallo."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-59": {
+    "question": "Un asistente de code review debe analizar cada pull request en tres aspectos: consistencia de estilo, problemas de seguridad y documentación. Cada aspecto exige leer archivos, ejecutar análisis o tests y generar una sección del informe. El proceso siempre sigue los mismos tres pasos. ¿Qué patrón de descomposición conviene?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Un único prompt completo con todas las instrucciones para que el modelo haga los tres aspectos a la vez."
+      },
+      {
+        "id": "B",
+        "text": "Routing: clasificar primero el PR por tipo y dirigirlo a prompts de revisión distintos."
+      },
+      {
+        "id": "C",
+        "text": "Prompt chaining: analizar cada aspecto por separado en pasos secuenciales y combinar las salidas en una síntesis final."
+      },
+      {
+        "id": "D",
+        "text": "Orchestrator-workers: un LLM central decide dinámicamente qué checks hacen falta y delega cada subtarea."
+      }
+    ],
+    "explanation": "Por qué es correcta: el workflow es fijo y repetible: cada dimensión se analiza por separado y luego se sintetiza, lo que encaja con prompt chaining.\nPor qué D es la trampa principal: orchestrator-workers es útil cuando las subtareas deben decidirse dinámicamente; aquí ya se conocen de antemano."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-60": {
+    "question": "El agente ha dedicado mucho contexto a explorar internals de rendering de un motor de juego. Ahora necesitas una investigación enfocada en la parte de física, pero quieres conservar el conocimiento de rendering acumulado en la conversación principal. ¿Cuál es el enfoque más efectivo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar /clear para reiniciar completamente y comenzar física desde cero usando rutas del CLAUDE.md."
+      },
+      {
+        "id": "B",
+        "text": "Resumir los hallazgos de rendering y lanzar un subagente de física con ese resumen como contexto inicial."
+      },
+      {
+        "id": "C",
+        "text": "Continuar en el contexto actual con prompts más dirigidos que nombren clases específicas."
+      },
+      {
+        "id": "D",
+        "text": "Lanzar un subagente que explore física de forma independiente y luego sintetizar manualmente sus hallazgos con el conocimiento de rendering de la conversación principal."
+      }
+    ],
+    "explanation": "Por qué es correcta: el subagente puede explorar física con contexto limpio mientras el hilo principal conserva el conocimiento profundo de rendering para la síntesis final.\nPor qué B es la trampa principal: pasar al subagente un resumen del rendering puede sesgar una exploración que conviene mantener independiente."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-61": {
+    "question": "Un ingeniero pide agregar pruebas exhaustivas a un codebase legacy de 200 archivos con cobertura mínima y sin indicar qué módulos priorizar. ¿Cómo debería el agente descomponer esta tarea abierta?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Empezar por el primer módulo alfabéticamente y usar fallos de tests e imports para descubrir archivos relacionados."
+      },
+      {
+        "id": "B",
+        "text": "Usar Glob y Grep para mapear la estructura, identificar módulos muy acoplados, priorizar áreas de alto impacto y revisar el plan a medida que aparecen dependencias."
+      },
+      {
+        "id": "C",
+        "text": "Crear un calendario fijo por directorios asignando el mismo esfuerzo a cada uno sin importar complejidad o importancia."
+      },
+      {
+        "id": "D",
+        "text": "Leer sistemáticamente los 200 archivos para construir un inventario completo de funciones antes de escribir cualquier test."
+      }
+    ],
+    "explanation": "Por qué es correcta: una tarea abierta sobre 200 archivos necesita primero mapear estructura, acoplamiento e impacto para priorizar y adaptar el plan según se descubran dependencias.\nPor qué D es la trampa principal: un inventario exhaustivo parece riguroso, pero leer todo antes de actuar consume contexto y tiempo sin aportar una priorización temprana."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-62": {
+    "question": "Un ingeniero pide encontrar todos los callers de una función antes de eliminarla. La función está en una librería core, pero también se expone mediante wrappers que la renombran para usos de dominio, por ejemplo calculateTax -> computeOrderTax. ¿Qué estrategia identifica más fiablemente todos los callers?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar Grep para buscar solo el nombre original en todo el codebase."
+      },
+      {
+        "id": "B",
+        "text": "Buscar todos los archivos que importan la librería o los wrappers y leer cada uno para comprobar si usan la función."
+      },
+      {
+        "id": "C",
+        "text": "Leer la librería y los wrappers para identificar todos los nombres expuestos y después hacer Grep de cada nombre en el codebase."
+      },
+      {
+        "id": "D",
+        "text": "Buscar el nombre de la función en la documentación del proyecto y navegar a los puntos de integración documentados."
+      }
+    ],
+    "explanation": "Por qué es correcta: los wrappers pueden exponer la misma función con aliases distintos; primero hay que descubrir todos esos nombres y luego buscarlos.\nPor qué B es la trampa principal: revisar imports ayuda, pero es más indirecto y puede omitir usos si no se identifican primero todos los nombres expuestos."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-63": {
+    "question": "Un subagente de exploración pasó 30 minutos analizando un sistema legacy de pagos, leyó 47 archivos y documentó los flujos de datos. La sesión se interrumpió por una caída de conexión. Mientras tanto, un compañero hizo merge de un PR que renombró exactamente dos funciones. ¿Cómo continuar la misma exploración de la forma más efectiva?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Reanudar el transcript anterior sin mencionar los cambios, porque la arquitectura sigue siendo válida."
+      },
+      {
+        "id": "B",
+        "text": "Lanzar un subagente nuevo e incluir el transcript previo completo en el prompt inicial."
+      },
+      {
+        "id": "C",
+        "text": "Lanzar un subagente nuevo con un resumen de los hallazgos previos."
+      },
+      {
+        "id": "D",
+        "text": "Reanudar el subagente desde su transcript anterior e informarle de las funciones renombradas."
+      }
+    ],
+    "explanation": "Por qué es correcta: conserva los 30 minutos de análisis y solo actualiza el dato que cambió: los dos renames.\nPor qué B es la trampa principal: una sesión nueva con el transcript puede recuperar contexto, pero reintroduce mucho contenido y pierde continuidad innecesariamente."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-64": {
+    "question": "El equipo conectó un servidor MCP custom que ofrece plantillas DevOps y expone prompts MCP como deploy_checklist e incident_response además de tools. ¿Cómo se vuelven accesibles esos prompts dentro de Claude Code?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Aparecen como recursos mencionables con @ junto con archivos."
+      },
+      {
+        "id": "B",
+        "text": "Se agregan automáticamente a cada conversación como contexto de system prompt."
+      },
+      {
+        "id": "C",
+        "text": "Aparecen como slash commands, por ejemplo /mcp__servername__deploy_checklist, y sus argumentos se pasan después del nombre."
+      },
+      {
+        "id": "D",
+        "text": "Se agregan al registro de tools y el modelo los invoca automáticamente cuando sean relevantes."
+      }
+    ],
+    "explanation": "Por qué es correcta: los prompts MCP se exponen como comandos slash invocables y pueden recibir argumentos después del nombre.\nPor qué D es la trampa principal: las tools MCP sí entran en el registro de herramientas, pero los prompts MCP no se invocan automáticamente como tools."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-65": {
+    "question": "Pediste a Claude un script de migración de datos, pero la implementación inicial no maneja correctamente registros con valores null en campos obligatorios. ¿Cuál es la mejor forma de iterar hasta una solución funcional?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Editar manualmente el código para corregir nulls y seguir usando Claude en otras partes."
+      },
+      {
+        "id": "B",
+        "text": "Describir el problema en detalle y pedir que regenere todo el script con mejor manejo de edge cases."
+      },
+      {
+        "id": "C",
+        "text": "Proporcionar un caso de prueba con input que contenga nulls y la salida esperada, y pedir a Claude que lo corrija."
+      },
+      {
+        "id": "D",
+        "text": "Agregar “piensa más en los edge cases” y solicitar una reescritura completa."
+      }
+    ],
+    "explanation": "Por qué es correcta: un caso de prueba con input y output esperado convierte el fallo en feedback objetivo y verificable para la siguiente iteración.\nPor qué B es la trampa principal: regenerar todo el script puede funcionar, pero es menos preciso y puede introducir regresiones en partes que ya estaban correctas."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-66": {
+    "question": "El equipo quiere que Claude siga un checklist detallado de code review cada vez que revisa un PR, pero también usa Claude ampliamente para escribir features, depurar producción y generar documentación. Actualmente se pega el checklist al inicio de cada review. ¿Qué enfoque encaja mejor?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Crear un subagente dedicado a reviews con el checklist embebido en su configuración."
+      },
+      {
+        "id": "B",
+        "text": "Agregar el checklist al CLAUDE.md del proyecto bajo una sección Code Review."
+      },
+      {
+        "id": "C",
+        "text": "Configurar plan mode como default para sesiones de review."
+      },
+      {
+        "id": "D",
+        "text": "Crear un slash command /review que contenga el checklist y ejecutarlo al iniciar cada revisión."
+      }
+    ],
+    "explanation": "Por qué es correcta: un slash command reutilizable aplica el checklist exactamente cuando empieza un review sin contaminar el resto de tareas del proyecto.\nPor qué B es la trampa principal: CLAUDE.md haría que instrucciones de code review estén presentes también durante features, debugging y otras tareas no relacionadas."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-67": {
+    "question": "Debes agregar actualizaciones en tiempo real a una aplicación. Podría hacerse con WebSockets, Server-Sent Events o polling, cada uno con distinta complejidad, compatibilidad e infraestructura. ¿Cuál es la forma más efectiva de empezar?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Implementar polling directamente y evaluar WebSockets después."
+      },
+      {
+        "id": "B",
+        "text": "Entrar en plan mode para explorar la arquitectura, evaluar tradeoffs y presentar opciones para aprobación del equipo antes de implementar."
+      },
+      {
+        "id": "C",
+        "text": "Empezar directamente con WebSockets y refactorizar si aparecen problemas de infraestructura."
+      },
+      {
+        "id": "D",
+        "text": "Usar ejecución directa con un prompt que pida analizar todas las opciones e implementar la que Claude considere mejor."
+      }
+    ],
+    "explanation": "Por qué es correcta: hay varias opciones válidas con tradeoffs importantes; plan mode permite analizar arquitectura y restricciones antes de comprometerse con una implementación.\nPor qué D es la trampa principal: parece combinar análisis e implementación, pero deja que Claude elija e implemente antes de una revisión explícita del equipo."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-68": {
+    "question": "El proyecto tiene tres requisitos para Claude Code: nunca modificar db/migrations, preferir la convención de logging del proyecto en vez de console.log y autoformatear con Prettier todos los archivos TypeScript tras cada edición. Los tres están escritos en el CLAUDE.md raíz, pero Claude llegó a editar una migración. ¿Cómo deberían distribuirse entre los mecanismos de configuración?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar hooks para los tres: bloquear migraciones con PreToolUse, inyectar contexto de logging con otro PreToolUse y ejecutar Prettier con PostToolUse."
+      },
+      {
+        "id": "B",
+        "text": "Mover los tres a .claude/rules/ como reglas con alcance por ruta."
+      },
+      {
+        "id": "C",
+        "text": "Agregar Edit(/db/migrations/**) a permissions.deny, mantener la preferencia de logging en CLAUDE.md y usar un PostToolUse sobre Edit que ejecute Prettier en TypeScript modificado."
+      },
+      {
+        "id": "D",
+        "text": "Reescribir las tres reglas con lenguaje más fuerte en CLAUDE.md y añadir ejemplos few-shot."
+      }
+    ],
+    "explanation": "Por qué es correcta: cada requisito usa el mecanismo adecuado: permissions.deny para una prohibición, CLAUDE.md para una preferencia y PostToolUse para una acción automática.\nPor qué A es la trampa principal: los hooks pueden imponer comportamiento, pero usar hooks para todo añade complejidad y no aprovecha el mecanismo nativo de permisos para la prohibición absoluta."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-69": {
+    "question": "Una auditoría de seguridad exige actualizar una librería de autenticación de v2 a v3. La guía de migración documenta breaking changes: authenticate ahora devuelve una Promise en vez de usar callback, el tipo User cambió de estructura y se eliminaron tres métodos deprecados. Grep muestra 45 archivos que importan la librería. ¿Cuál es el enfoque más efectivo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Actualizar la dependencia, ejecutar la suite de tests y hacer que Claude Code arregle los fallos uno por uno."
+      },
+      {
+        "id": "B",
+        "text": "Crear un slash command con transformaciones de migración y ejecutarlo contra cada archivo sin explorar previamente el codebase."
+      },
+      {
+        "id": "C",
+        "text": "Pegar los breaking changes de la guía en el prompt y usar ejecución directa para actualizar los 45 archivos."
+      },
+      {
+        "id": "D",
+        "text": "Entrar en plan mode para explorar el uso de la librería por módulos, mapear code paths afectados y crear una estrategia de migración antes de implementar."
+      }
+    ],
+    "explanation": "Por qué es correcta: una migración con 45 archivos y cambios semánticos requiere primero mapear usos y dependencias antes de tocar el código.\nPor qué A es la trampa principal: tests + arreglar fallos parece práctico, pero es reactivo y puede dejar cambios semánticos no cubiertos por la suite actual."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-70": {
+    "question": "El equipo tiene un workflow repetible para migrar componentes React a Vue y quiere que cualquier desarrollador pueda invocarlo con /migrate-component. El workflow debe mantenerse sincronizado conforme evoluciona. ¿Dónde debe colocarse el archivo del Skill?",
+    "options": [
+      {
+        "id": "A",
+        "text": "En .claude/settings.json usando una entrada skillOverrides para registrar y definir el workflow."
+      },
+      {
+        "id": "B",
+        "text": "En .claude/skills/migrate-component/SKILL.md en la raíz del proyecto y versionado en el repositorio."
+      },
+      {
+        "id": "C",
+        "text": "En ~/.claude/skills/migrate-component/SKILL.md de la máquina de cada desarrollador."
+      },
+      {
+        "id": "D",
+        "text": "Como un bloque detallado de instrucciones dentro del CLAUDE.md raíz."
+      }
+    ],
+    "explanation": "Por qué es correcta: un Skill compartido debe vivir dentro del proyecto y versionarse para que todo el equipo reciba la misma versión del workflow.\nPor qué C es la trampa principal: ~/.claude/skills funciona localmente, pero cada desarrollador podría quedar con una versión distinta."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-71": {
+    "question": "Implementas un nuevo módulo de procesamiento de pagos que debe seguir los patrones del proyecto para transacciones de base de datos, manejo de errores y audit logging. Ya identificaste tres módulos ejemplares: db_utils.py, error_handlers.py y audit_logger.py. Es una tarea puntual y no necesitas documentación adicional a nivel de proyecto. ¿Cuál es el enfoque más efectivo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar referencias @ para incluir los tres módulos directamente en el prompt y dar a Claude ejemplos concretos del código a seguir."
+      },
+      {
+        "id": "B",
+        "text": "Documentar cada patrón en CLAUDE.md para establecerlo como convención automática del proyecto."
+      },
+      {
+        "id": "C",
+        "text": "Describir los patrones en lenguaje natural dentro del prompt."
+      },
+      {
+        "id": "D",
+        "text": "Pedir a Claude que explore el codebase y descubra por sí mismo los patrones antes de generar el módulo."
+      }
+    ],
+    "explanation": "Por qué es correcta: ya conoces los tres archivos ejemplares; referenciarlos directamente da a Claude evidencia concreta sin necesidad de exploración adicional.\nPor qué D es la trampa principal: explorar el codebase sería razonable si no supieras dónde están los patrones, pero aquí ya están identificados."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-72": {
+    "question": "Configuras servidores MCP en Claude Code. Uno debe compartirse con todo el equipo del proyecto y otro servidor experimental debe ser solo para tus pruebas personales en ese proyecto. ¿Qué configuración aplica correctamente los scopes?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Agregar ambos con scope user para que estén disponibles en todos tus proyectos."
+      },
+      {
+        "id": "B",
+        "text": "Agregar ambos con scope project para que el equipo reciba las dos configuraciones."
+      },
+      {
+        "id": "C",
+        "text": "Agregar el servidor compartido con --scope project y el experimental personal con --scope local."
+      },
+      {
+        "id": "D",
+        "text": "Agregar ambos al .mcp.json del proyecto y usar permisos para ocultar el experimental al resto."
+      }
+    ],
+    "explanation": "Por qué es correcta: project comparte la configuración con el equipo, mientras local mantiene el servidor experimental solo en tu entorno para ese proyecto.\nPor qué D es la trampa principal: poner ambos en configuración de proyecto los haría visibles al equipo; los permisos no sustituyen el scope correcto de configuración."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-73": {
+    "question": "Implementas una capa de caché para acelerar el endpoint /products. Tienes una idea inicial —Redis con TTL de 5 minutos— pero eres nuevo en caching de producción y no sabes qué otros requisitos exige una implementación robusta. ¿Cómo empezarías el workflow iterativo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar plan mode para analizar /products y proporcionar los requisitos de caché después de que Claude explique la estructura actual."
+      },
+      {
+        "id": "B",
+        "text": "Pedir a Claude que te entreviste sobre los requisitos de caché antes de implementar, haciendo aflorar temas como invalidación, capas, consistencia y modos de fallo."
+      },
+      {
+        "id": "C",
+        "text": "Empezar con una petición mínima “Agrega Redis caching a /products con TTL de 5 minutos” y corregir problemas a medida que aparezcan."
+      },
+      {
+        "id": "D",
+        "text": "Escribir una especificación con lo que conoces y marcadores TBD, dejando que Claude resuelva cada TBD durante la implementación."
+      }
+    ],
+    "explanation": "Por qué es correcta: cuando faltan requisitos de dominio, una entrevista previa descubre decisiones que el implementador quizá ni sabe que debe especificar, como invalidación o fallos de Redis.\nPor qué D es la trampa principal: los TBD son útiles, pero resolverlos durante la implementación puede hacer que decisiones críticas aparezcan demasiado tarde."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-74": {
+    "question": "Tu repositorio de infraestructura como código contiene módulos Terraform, manifests Kubernetes y scripts CI/CD. Cada tipo requiere convenciones distintas, pero el CLAUDE.md raíz ya tiene unas 500 líneas y carga reglas irrelevantes. ¿Cómo reorganizarías el contenido para que solo se cargue la guía relevante al editar determinados tipos de archivo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Crear archivos en .claude/rules/ con frontmatter YAML y path-scoping, por ejemplo paths: [terraform/**/*.tf], para cargar reglas solo cuando coincidan las rutas."
+      },
+      {
+        "id": "B",
+        "text": "Dividir el contenido en CLAUDE.md por subdirectorio, por ejemplo terraform/CLAUDE.md y kubernetes/CLAUDE.md."
+      },
+      {
+        "id": "C",
+        "text": "Mantener el CLAUDE.md raíz y usar sintaxis @path/to/import para incluir modularmente documentos separados."
+      },
+      {
+        "id": "D",
+        "text": "Reorganizar el CLAUDE.md raíz en secciones bien tituladas para mejorar legibilidad."
+      }
+    ],
+    "explanation": "Por qué es correcta: .claude/rules con path-scoping carga instrucciones solo para las rutas que coinciden, reduciendo contexto irrelevante.\nPor qué B es la trampa principal: CLAUDE.md por subdirectorios también aporta alcance, pero no es tan preciso para reglas basadas en tipos/patrones de archivo dentro de la misma estructura."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-75": {
+    "question": "El CLAUDE.md del equipo exige indentación de 4 espacios y ejecutar siempre Prettier. Aun así, alrededor del 30% del código generado presenta formato inconsistente. Hacer el prompt más enfático reduce el problema pero no lo elimina. ¿Cómo garantizarías un formato consistente?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Mover las reglas de formato a un Skill dedicado con más ejemplos correctos."
+      },
+      {
+        "id": "B",
+        "text": "Separar las reglas en .claude/rules/ por tipo de archivo."
+      },
+      {
+        "id": "C",
+        "text": "Configurar un hook PostToolUse con matcher Edit/Write que ejecute automáticamente Prettier en cada archivo modificado por Claude."
+      },
+      {
+        "id": "D",
+        "text": "Agregar un Stop hook basado en prompt que evalúe el formato y pida a Claude corregir las violaciones."
+      }
+    ],
+    "explanation": "Por qué es correcta: Prettier ejecutado automáticamente después de Edit/Write es un control determinista que elimina la variabilidad del modelo.\nPor qué B es la trampa principal: las reglas por ruta mejoran la relevancia del contexto, pero siguen dependiendo de que Claude aplique correctamente la instrucción de formato."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-76": {
+    "question": "Implementas un algoritmo complejo de recorrido de grafos con requisitos de rendimiento y edge cases como nodos desconectados, ciclos y aristas con peso. Quieres un workflow que permita mejora progresiva en varias iteraciones. ¿Qué enfoque es más efectivo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Hacer que Claude investigue exhaustivamente y cree un plan detallado con extended thinking antes de implementar la solución completa."
+      },
+      {
+        "id": "B",
+        "text": "Dar una implementación de referencia y pedir a Claude que la adapte al estilo del codebase y agregue edge cases."
+      },
+      {
+        "id": "C",
+        "text": "Escribir primero una suite de tests que cubra comportamiento esperado, edge cases y rendimiento; pedir a Claude código que pase los tests e iterar usando los fallos como feedback."
+      },
+      {
+        "id": "D",
+        "text": "Proporcionar una especificación completa en lenguaje natural y revisar manualmente cada salida dando feedback descriptivo."
+      }
+    ],
+    "explanation": "Por qué es correcta: una suite de tests proporciona criterios objetivos para comportamiento, edge cases y rendimiento y permite iterar usando fallos concretos.\nPor qué A es la trampa principal: un plan detallado puede ser bueno, pero no ofrece el mismo ciclo verificable de mejora progresiva que los tests."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-77": {
+    "question": "Pediste a Claude Code una función de generación de reportes PDF. La consulta a base de datos funciona, pero las columnas son demasiado estrechas y truncan contenido, las fechas se formatean mal y los saltos de página son incorrectos. Los problemas interactúan entre sí. ¿Cuál es la forma más efectiva de iterar?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Mostrar a Claude un reporte bien formateado y pedirle que lo imite, sin enumerar los problemas técnicos."
+      },
+      {
+        "id": "B",
+        "text": "Corregir primero los anchos de columna con medidas concretas y probar; luego el formato de fechas dentro de esas columnas; después ajustar page breaks, probando tras cada cambio."
+      },
+      {
+        "id": "C",
+        "text": "Enviar los tres problemas juntos en un único mensaje detallado con especificaciones exactas para resolverlos de una vez."
+      },
+      {
+        "id": "D",
+        "text": "Empezar desde cero con un prompt completo que especifique todos los requisitos de formato."
+      }
+    ],
+    "explanation": "Por qué es correcta: los tres problemas están acoplados: cambiar los anchos de columna afecta cómo se renderizan las fechas y también los saltos de página. La guía oficial recomienda describir juntos los problemas que interactúan, con especificaciones concretas, para que Claude los resuelva de forma coordinada.\nPor qué B es la trampa principal: corregir una variable por vez y probar suena muy seguro, pero esa estrategia encaja mejor cuando los problemas son independientes. Aquí las correcciones se afectan entre sí, por lo que separarlas puede producir retrabajo y decisiones basadas en un estado intermedio que volverá a cambiar."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-78": {
+    "question": "Necesitas agregar una validación de fecha que compruebe que las fechas de eventos estén en el futuro. Solo requiere una condición en una función existente dentro de un único archivo. ¿Cuál es el enfoque más apropiado?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Activar extended thinking para razonar exhaustivamente sobre la validación."
+      },
+      {
+        "id": "B",
+        "text": "Usar ejecución directa y realizar el cambio."
+      },
+      {
+        "id": "C",
+        "text": "Entrar primero en plan mode para crear una estrategia detallada."
+      },
+      {
+        "id": "D",
+        "text": "Entrar en plan mode para analizar cómo podría afectar al resto del flujo de reservas."
+      }
+    ],
+    "explanation": "Por qué es correcta: el cambio es pequeño, localizado y de bajo riesgo: una condición en una función de un archivo.\nPor qué D es la trampa principal: analizar impactos siempre suena prudente, pero aquí plan mode añade sobrecarga desproporcionada para una modificación trivial."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-79": {
+    "question": "El monitoreo muestra que 12% de las extracciones fallan validación Pydantic con errores concretos como “expected float for quantity, got 2 to 3”. Reintentar la misma petición sin cambios produce el mismo fallo. ¿Cuál es la forma más efectiva de recuperarse?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Enviar una petición de seguimiento que incluya el error de validación y pedir al modelo que corrija la salida."
+      },
+      {
+        "id": "B",
+        "text": "Preprocesar los documentos fuente para estandarizar formatos problemáticos."
+      },
+      {
+        "id": "C",
+        "text": "Poner temperatura en 0 para eliminar variabilidad y asegurar formato consistente."
+      },
+      {
+        "id": "D",
+        "text": "Usar una segunda pipeline con un modelo más grande para reprocesar documentos que fallen."
+      }
+    ],
+    "explanation": "Por qué es correcta: el error de validación aporta feedback específico sobre qué campo y formato deben corregirse; un segundo turno dirigido puede reparar la salida sin rehacer todo el proceso.\nPor qué D es la trampa principal: un modelo más grande podría rendir mejor, pero aumenta coste y no usa directamente la señal diagnóstica que ya ofrece Pydantic."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-80": {
+    "question": "El sistema de extracción hace retries automáticos cuando falla la validación y en cada retry añade el error concreto al prompt. Esto resuelve la mayoría de casos en 2-3 intentos. ¿Para qué patrón de fallo serían menos efectivos los retries adicionales?",
+    "options": [
+      {
+        "id": "A",
+        "text": "El modelo devuelve fechas ISO 8601 completas cuando el schema solo acepta YYYY-MM-DD."
+      },
+      {
+        "id": "B",
+        "text": "El modelo devuelve keywords como objeto anidado por categorías cuando el schema exige un array plano de strings."
+      },
+      {
+        "id": "C",
+        "text": "El modelo devuelve conteos como strings con formato local, por ejemplo “1,234”, cuando el schema exige enteros."
+      },
+      {
+        "id": "D",
+        "text": "El modelo devuelve “et al.” para coautores cuando la lista completa solo existe en un documento externo que no está en el input."
+      }
+    ],
+    "explanation": "Por qué es correcta: ningún número de retries puede recuperar una lista de autores que no está presente en el input disponible.\nPor qué A es la trampa principal: el formato de fecha parece un problema serio, pero sí puede corregirse fácilmente cuando el error de validación indica exactamente el formato esperado."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-81": {
+    "question": "El sistema lleva tres semanas en producción y los revisores humanos han corregido 847 extracciones. Hay un patrón recurrente: en recetas con medidas informales como “a handful” o “a splash”, el modelo inventa cantidades o deja campos vacíos. Representa 23% de las correcciones. ¿Cómo usarías este feedback?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Crear post-procesamiento con pattern matching para detectar medidas informales en el texto y rellenar automáticamente valores cuando falten."
+      },
+      {
+        "id": "B",
+        "text": "Hacer fine-tuning con las 847 extracciones corregidas."
+      },
+      {
+        "id": "C",
+        "text": "Agregar few-shot examples al prompt que enseñen a conservar las medidas informales literalmente, sin convertirlas ni omitirlas."
+      },
+      {
+        "id": "D",
+        "text": "Añadir al schema un enum measurement_type con valores como precise/informal."
+      }
+    ],
+    "explanation": "Por qué es correcta: los few-shot examples enseñan explícitamente que medidas como 'a handful' deben conservarse literalmente en vez de inventarse o descartarse.\nPor qué D es la trampa principal: clasificar la medida como informal añade metadata, pero no enseña por sí solo qué valor textual debe extraerse."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-82": {
+    "question": "Tu pipeline valida salidas contra un JSON schema, pero la capacidad de revisión humana solo cubre aproximadamente 5% del volumen. ¿Cuál es el criterio más efectivo para decidir qué extracciones enviar a revisión?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Enviar a revisión únicamente cuando sistemas downstream reporten problemas de calidad o fallos de procesamiento."
+      },
+      {
+        "id": "B",
+        "text": "Tomar aleatoriamente 5% de las extracciones."
+      },
+      {
+        "id": "C",
+        "text": "Enviar casos donde el modelo indique baja confianza o donde la fuente contenga información ambigua o contradictoria."
+      },
+      {
+        "id": "D",
+        "text": "Enviar siempre extracciones con tipos de entidad de alta prioridad, como cifras financieras o fechas, sin importar la confianza."
+      }
+    ],
+    "explanation": "Por qué es correcta: La correcta es C porque, con capacidad humana limitada, conviene concentrar la revisión en casos con mayor probabilidad de error: baja confianza, ambigüedad o contradicciones.\nPor qué D es la trampa principal: priorizar datos importantes puede parecer más seguro, pero enviaría también muchos casos muy confiables y desperdiciaría el 5% disponible."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-83": {
+    "question": "El sistema lleva tres meses con 100% de revisión humana. Las extracciones con confianza >=90% tienen 97% de accuracy global. Para reducir carga, planeas automatizar las de alta confianza. ¿Qué validación es más crítica antes de desplegar?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Analizar accuracy por tipo de documento y por campo para comprobar que el rendimiento de alta confianza sea consistente en todos los segmentos y no solo en el promedio."
+      },
+      {
+        "id": "B",
+        "text": "Ejecutar un piloto de dos semanas enviando 25% de las extracciones de alta confianza directamente downstream y vigilar errores."
+      },
+      {
+        "id": "C",
+        "text": "Comparar thresholds 85%, 90% y 95% para elegir el punto óptimo de automatización."
+      },
+      {
+        "id": "D",
+        "text": "Confirmar que 97% de accuracy cumple los requisitos de todos los sistemas downstream."
+      }
+    ],
+    "explanation": "Por qué es correcta: un 97% agregado puede esconder segmentos con rendimiento mucho peor; antes de automatizar hay que comprobar calibración por tipo de documento y campo.\nPor qué C es la trampa principal: comparar thresholds ayuda a optimizar automatización, pero primero debes saber si la confianza es fiable en todos los segmentos relevantes."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-84": {
+    "question": "El sistema de extracción expone tres tools: extract_fields, cuyo JSON validado se escribe en la base de datos, además de lookup_vendor y flag_for_review. Cada documento enviado debe producir un registro extract_fields. Sin embargo, ante “extrae esta factura y comprueba si el proveedor ya existe”, Claude a veces llama solo lookup_vendor. ¿Cómo garantizas la llamada a extract_fields y permites luego resolver el resto?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Dejar tool_choice en auto y poner extract_fields primero en la lista de tools."
+      },
+      {
+        "id": "B",
+        "text": "Forzar tool_choice a extract_fields en la primera petición tras recibir el documento y volver a auto en los turnos siguientes."
+      },
+      {
+        "id": "C",
+        "text": "Forzar extract_fields en todas las llamadas API de la pipeline."
+      },
+      {
+        "id": "D",
+        "text": "Usar tool_choice any para obligar a usar alguna tool y reforzar con instrucciones del system prompt que prioricen extract_fields."
+      }
+    ],
+    "explanation": "Por qué es correcta: forzar extract_fields en la primera llamada garantiza el registro obligatorio y volver luego a auto permite a Claude usar lookup_vendor o flag_for_review según sea necesario.\nPor qué D es la trampa principal: tool_choice='any' obliga a usar alguna herramienta, pero no garantiza que sea extract_fields."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-85": {
+    "question": "El sistema debe extraer detalles de eventos de invitaciones de calendario y devolver JSON que cumpla estrictamente un esquema con título, fecha, hora, ubicación y asistentes. Los sistemas downstream rechazan JSON malformado o no conforme. ¿Qué enfoque ofrece el cumplimiento más fiable?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar structured outputs: definir el JSON schema en output_config.format para que las respuestas coincidan con él."
+      },
+      {
+        "id": "B",
+        "text": "Incluir instrucciones detalladas de formato JSON y el schema en el prompt, y luego parsear la respuesta textual."
+      },
+      {
+        "id": "C",
+        "text": "Añadir “Output only valid JSON matching the schema exactly” y reintentar cuando falle el parseo."
+      },
+      {
+        "id": "D",
+        "text": "Indicar en el system prompt que solo devuelva JSON válido y envolverlo en un bloque ```json."
+      }
+    ],
+    "explanation": "Por qué es correcta: Structured Outputs aplica el contrato de schema directamente en la generación, ofreciendo mucha más fiabilidad que pedir JSON mediante texto libre.\nPor qué C es la trampa principal: instrucciones estrictas más retries pueden reducir fallos, pero siguen siendo probabilísticas y requieren reparación posterior."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-86": {
+    "question": "Los documentos con confianza menor a 85% se envían a revisión humana, pero una auditoría descubre que 12% de las extracciones de alta confianza también son plausibles pero incorrectas. Las causas varían y quieres una estrategia sostenible para detectar estos errores y medir si mejoran con el tiempo. ¿Qué enfoque es más efectivo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Bajar el threshold de confianza de 85% a 70% y enviar muchas más extracciones a revisión."
+      },
+      {
+        "id": "B",
+        "text": "Agregar una segunda extracción para cada documento de alta confianza y marcar los casos donde las dos respuestas difieran."
+      },
+      {
+        "id": "C",
+        "text": "Implementar muestreo aleatorio estratificado y revisar semanalmente un porcentaje fijo de extracciones de alta confianza, permitiendo medir error y descubrir patrones nuevos."
+      },
+      {
+        "id": "D",
+        "text": "Crear reglas heurísticas que envíen a revisión documentos con tablas comparativas o apéndices sin importar la confianza."
+      }
+    ],
+    "explanation": "Por qué es correcta: el muestreo estratificado de alta confianza permite estimar una tasa de error real a lo largo del tiempo y descubrir patrones nuevos que las heurísticas conocidas no capturan.\nPor qué B es la trampa principal: una segunda extracción puede detectar desacuerdos, pero dos intentos pueden coincidir en el mismo error y no produce por sí sola una medición imparcial del error real."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-87": {
+    "question": "Las pruebas muestran que cuando faltan determinadas especificaciones en el documento fuente, el modelo fabrica valores plausibles para satisfacer campos required del schema; por ejemplo, inventa un peso cuando el documento solo menciona dimensiones. ¿Qué cambio de diseño del schema ataca mejor esta alucinación?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Implementar validación semántica que compruebe que cada valor extraído aparezca o pueda inferirse del texto fuente."
+      },
+      {
+        "id": "B",
+        "text": "Agregar un campo confidence junto a cada especificación y filtrar valores de baja confianza."
+      },
+      {
+        "id": "C",
+        "text": "Cambiar a opcionales los campos que pueden no existir en el documento, permitiendo omitirlos."
+      },
+      {
+        "id": "D",
+        "text": "Agregar al prompt “solo extrae información explícitamente indicada; usa placeholder para valores faltantes”."
+      }
+    ],
+    "explanation": "Por qué es correcta: si un dato puede no existir, obligarlo como required presiona al modelo a completar el campo; hacerlo opcional permite representar honestamente la ausencia.\nPor qué A es la trampa principal: la validación semántica puede detectar alucinaciones después de generarlas, pero no elimina la presión estructural que las provoca."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-88": {
+    "question": "El sistema debe extraer información de candidatos desde CVs —nombre, contacto, skills, experiencia y educación— y los datos deben cumplir estrictamente un JSON schema porque los campos faltantes o tipos incorrectos provocan fallos downstream. ¿Cuál es el enfoque más fiable?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Parsear la respuesta textual de Claude con regex para extraer objetos JSON y reintentar cuando estén malformados."
+      },
+      {
+        "id": "B",
+        "text": "Hacer dos llamadas: primero extraer información como texto y luego pedir que ese texto se formatee como JSON."
+      },
+      {
+        "id": "C",
+        "text": "Usar structured outputs definiendo el JSON schema en output_config.format para garantizar la forma de la respuesta."
+      },
+      {
+        "id": "D",
+        "text": "Dar instrucciones detalladas de JSON y un ejemplo de plantilla en el system prompt, pidiendo solo JSON válido."
+      }
+    ],
+    "explanation": "Por qué es correcta: Structured Outputs fuerza la forma y los tipos definidos por el JSON schema, reduciendo fallos de validación downstream.\nPor qué D es la trampa principal: un prompt con plantilla ayuda mucho, pero sigue dependiendo del cumplimiento probabilístico del modelo y no ofrece la misma garantía estructural."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-89": {
+    "question": "El sistema extrae metadatos de eventos —fecha, ubicación, organizador y attendee_count— de artículos de noticias usando un JSON schema con todos los campos nullable. En evaluación, el modelo genera con frecuencia valores plausibles pero incorrectos para campos no mencionados; por ejemplo attendee_count=500 cuando la fuente no da asistencia. ¿Cómo reducirías estas falsas extracciones?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Agregar post-procesamiento con una segunda llamada LLM que verifique si cada valor extraído existe en el documento fuente."
+      },
+      {
+        "id": "B",
+        "text": "Hacer todos los campos required y no nullable con reglas de validación estrictas."
+      },
+      {
+        "id": "C",
+        "text": "Agregar instrucciones al prompt para devolver null en cualquier campo cuya información no esté directamente indicada en la fuente."
+      },
+      {
+        "id": "D",
+        "text": "Subir a un modelo más capaz con mejor seguimiento de instrucciones para reducir alucinaciones."
+      }
+    ],
+    "explanation": "Por qué es correcta: el schema ya permite null: la instrucción adecuada es representar como null cualquier dato no explícito, en vez de inventar un valor plausible.\nPor qué A es la trampa principal: una segunda llamada de verificación puede funcionar, pero duplica coste y complejidad para un comportamiento que primero debe especificarse correctamente en la extracción."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-90": {
+    "question": "Tu pipeline procesa facturas y extrae line items, subtotales, impuestos y grand total. En 18% de los casos, la suma de los line items no coincide con el total extraído, a veces por OCR y a veces por errores del modelo. Los sistemas contables downstream rechazan esos registros. ¿Qué enfoque mejora más la fiabilidad?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Extraer line items y totales por separado y usar un segundo modelo de validación para decidir qué valores son probablemente correctos."
+      },
+      {
+        "id": "B",
+        "text": "Agregar un campo calculated_total con la suma de line items junto a stated_total y enviar a revisión humana cuando difieran."
+      },
+      {
+        "id": "C",
+        "text": "Ajustar automáticamente los importes de line items de forma proporcional para que sumen el total declarado."
+      },
+      {
+        "id": "D",
+        "text": "Agregar few-shot examples de facturas donde los line items suman correctamente para incentivar consistencia matemática."
+      }
+    ],
+    "explanation": "Por qué es correcta: separar stated_total de calculated_total conserva lo que dice la factura y añade una comprobación matemática; la discrepancia puede enviarse a revisión sin inventar cuál valor es correcto.\nPor qué A es la trampa principal: un segundo modelo puede intentar reconciliar el conflicto, pero también puede equivocarse y convertir una inconsistencia detectable en una corrección no verificable."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-91": {
+    "question": "Tu schema incluye un campo skills string[]. En producción aparecen tres problemas: frases compuestas como “Python and SQL” a veces son una sola entrada y a veces se separan; aparecen skills implícitas no mencionadas; y documentos similares generan arrays de tamaño muy distinto. El prompt solo dice “Extract all skills mentioned”. ¿Cuál es la mejora más efectiva?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Enriquecer el schema a objetos con skill, confidence y source_quote."
+      },
+      {
+        "id": "B",
+        "text": "Agregar restricciones como “extrae máximo 10-20 skills, una por entrada y solo skills explícitamente nombradas”."
+      },
+      {
+        "id": "C",
+        "text": "Agregar few-shot examples que enseñen cómo separar frases compuestas, exigir mención explícita y mantener una granularidad adecuada."
+      },
+      {
+        "id": "D",
+        "text": "Agregar normalización post-extracción que mapee skills a una taxonomía canónica y deduplique entradas similares."
+      }
+    ],
+    "explanation": "Por qué es correcta: los few-shot examples pueden enseñar simultáneamente cómo separar frases compuestas, evitar skills implícitas y mantener una granularidad consistente.\nPor qué B es la trampa principal: limitar a 10-20 entradas parece estabilizar el tamaño, pero puede forzar omisiones o relleno artificial cuando el documento legítimamente contiene más o menos skills."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-92": {
+    "question": "Tu pipeline procesa contratos con amendments. Cuando existen términos originales y modificaciones posteriores —por ejemplo 30 días y luego Amendment 1 cambia a 45— el modelo extrae de forma inconsistente uno u otro valor sin indicar cuál aplica. ¿Qué enfoque mejora más la precisión?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Rediseñar el schema para que los campos modificados capturen múltiples valores, cada uno con ubicación de fuente y fecha efectiva."
+      },
+      {
+        "id": "B",
+        "text": "Preprocesar documentos con un clasificador que identifique y elimine secciones superseded antes de la extracción principal."
+      },
+      {
+        "id": "C",
+        "text": "Detectar amendments por pattern matching después de extraer y enviar esos casos a revisión manual."
+      },
+      {
+        "id": "D",
+        "text": "Indicar en el prompt que siempre extraiga el valor de la modificación más reciente e ignore los términos originales superseded."
+      }
+    ],
+    "explanation": "Por qué es correcta: conservar cada valor junto con su fuente y fecha efectiva modela explícitamente la temporalidad de los amendments y mantiene trazabilidad.\nPor qué D es la trampa principal: 'usar siempre el último amendment' simplifica demasiado: determinar cuál es efectivo puede depender de fechas, alcance y cláusulas, y además se pierde el historial."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-93": {
+    "question": "Tu pipeline procesa menús de restaurantes y debe devolver JSON con nombres, descripciones, precios y etiquetas dietarias. Algunos menús usan formatos inconsistentes, por ejemplo “$12” frente a “12.00” o iconos dietarios frente a texto. ¿Cuál es el enfoque más fiable?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar llamadas de extracción separadas para cada campo."
+      },
+      {
+        "id": "B",
+        "text": "Extraer los datos tal como aparecen y normalizar formatos mediante código de post-procesamiento después."
+      },
+      {
+        "id": "C",
+        "text": "Solicitar varias extracciones por documento y elegir el formato más común."
+      },
+      {
+        "id": "D",
+        "text": "Definir un esquema de salida estricto e incluir reglas de normalización de formato en el prompt."
+      }
+    ],
+    "explanation": "Por qué es correcta: un schema estricto fija la estructura mientras las reglas de normalización especifican cómo convertir variaciones como '$12' y '12.00' o iconos dietarios a una representación común.\nPor qué B es la trampa principal: normalizar en post-procesamiento puede ser válido, pero deja al extractor producir representaciones heterogéneas y traslada más lógica a una segunda capa."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-94": {
+    "question": "Durante una disputa de facturación, el agente recupera correctamente datos del cliente con get_customer y de la orden con lookup_order, pero process_refund devuelve timeout. Tiene suficiente información para explicar los cargos y confirmar elegibilidad, pero no puede procesar el reembolso por el fallo backend. ¿Qué enfoque equilibra mejor resolución en el primer contacto y manejo correcto de errores?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Explicar la facturación, confirmar elegibilidad, reconocer el problema del sistema y ofrecer escalación o reintento posterior."
+      },
+      {
+        "id": "B",
+        "text": "Reintentar automáticamente process_refund con exponential backoff manteniendo la conversación abierta hasta que funcione."
+      },
+      {
+        "id": "C",
+        "text": "Escalar inmediatamente a un humano porque no puede completar el reembolso."
+      },
+      {
+        "id": "D",
+        "text": "Confirmar que el reembolso se procesará y cerrar la conversación porque el sistema ya tiene todos los datos."
+      }
+    ],
+    "explanation": "Por qué es correcta: el agente todavía puede resolver la parte informativa en el primer contacto y debe ser transparente sobre la acción que el backend no pudo ejecutar, ofreciendo un siguiente paso seguro.\nPor qué C es la trampa principal: escalar inmediatamente evita riesgo, pero desperdicia toda la resolución que el agente sí puede proporcionar antes del handoff."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-95": {
+    "question": "La documentación de tool use recomienda errores instructivos: en vez de mensajes genéricos como “failed”, indicar qué ocurrió y qué debería intentar Claude. lookup_order actualmente captura todas las excepciones y devuelve is_error:true con “Tool execution failed”. El agente a veces repite la misma llamada hasta agotar turnos y otras veces escala inmediatamente. ¿Qué cambio sigue mejor la recomendación?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Implementar retries con exponential backoff dentro de cada tool para resolver errores transitorios antes de mostrar cualquier fallo a Claude."
+      },
+      {
+        "id": "B",
+        "text": "Quitar is_error:true y devolver los detalles como contenido normal para que Claude los trate como datos."
+      },
+      {
+        "id": "C",
+        "text": "Devolver mensajes específicos por tipo de error con is_error:true, por ejemplo “Order not found—try get_customer...” o “Database timeout (transient)—retry should succeed”."
+      },
+      {
+        "id": "D",
+        "text": "Agregar una etapa de clasificación en el loop que intercepte los errores antes de Claude y los etiquete como retry, try_alternative o escalate."
+      }
+    ],
+    "explanation": "Por qué es correcta: el error debe decir qué ocurrió y qué acción tiene sentido; así Claude puede distinguir datos inexistentes de fallos transitorios y escoger retry, alternativa o escalación.\nPor qué D es la trampa principal: una capa de clasificación externa podría funcionar, pero añade lógica separada cuando la recomendación es hacer el propio tool_result informativo para el modelo."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-96": {
+    "question": "Los logs muestran que en disputas complejas con 6+ tool calls el agente a veces agota max_turns después de recopilar datos pero antes de resolver o escalar. El objetivo es garantizar que toda interacción termine en resolución completada o handoff humano, sin importar cómo termine el loop. ¿Qué enfoque lo garantiza?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Agregar instrucciones de system prompt para que el agente llame escalate_to_human cuando crea que no podrá resolver con las acciones restantes."
+      },
+      {
+        "id": "B",
+        "text": "Crear un PreToolUse hook que cuente llamadas y fuerce escalación al 80% de max_turns."
+      },
+      {
+        "id": "C",
+        "text": "Separar el workflow en dos agentes secuenciales con presupuestos de turnos distintos: uno recopila datos y otro resuelve o escala."
+      },
+      {
+        "id": "D",
+        "text": "Agregar código en la capa de orquestación que revise el resultado tras cada terminación del loop y, si no hubo resolución ni escalación, invoque programáticamente escalate_to_human con el contexto y resultados acumulados."
+      }
+    ],
+    "explanation": "Por qué es correcta: solo una comprobación externa al terminar el loop puede garantizar el resultado incluso si el agente termina por max_turns, error u otra causa inesperada.\nPor qué A es la trampa principal: pedir al modelo que recuerde escalar mejora el comportamiento, pero no garantiza nada cuando precisamente el loop puede finalizar antes de que ejecute esa instrucción."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-97": {
+    "question": "Un cliente vuelve cuatro horas después por la misma disputa. La sesión previa de 32 turnos contiene un lookup_order con “Status: PENDING. Expected resolution: 24-48 hours”. Al reanudar sesiones con resultados antiguos, el agente sigue citándolos incluso después de llamadas nuevas con información distinta. ¿Cómo manejar de forma más fiable a clientes que regresan?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Empezar una sesión nueva, inyectar un resumen estructurado de la interacción anterior y hacer llamadas frescas a tools antes de responder."
+      },
+      {
+        "id": "B",
+        "text": "Reanudar con el historial completo pero eliminar los tool_result antiguos, manteniendo mensajes humanos y del asistente para obligar a volver a consultar."
+      },
+      {
+        "id": "C",
+        "text": "Reanudar con todo el historial y añadir una instrucción para preferir siempre el resultado de tool más reciente."
+      },
+      {
+        "id": "D",
+        "text": "Reanudar con todo el historial y volver a llamar automáticamente a todas las tools usadas antes."
+      }
+    ],
+    "explanation": "Por qué es correcta: crea un contexto limpio con la información histórica útil resumida y obliga a consultar de nuevo el estado dinámico antes de responder.\nPor qué B es la trampa principal: eliminar tool_results antiguos ayuda, pero las respuestas previas del asistente todavía pueden contener y reforzar estados ya obsoletos."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-98": {
+    "question": "El agente verifica la identidad del cliente mediante varios pasos antes de resetear contraseñas. Después de la tercera pregunta de verificación, vuelve a pedir el nombre del cliente como si el intercambio anterior no hubiera ocurrido. ¿Cuál es la causa más probable?",
+    "options": [
+      {
+        "id": "A",
+        "text": "La herramienta de verificación borra el estado interno del agente después de cada validación exitosa."
+      },
+      {
+        "id": "B",
+        "text": "El prompt no contiene instrucciones para que Claude recuerde información entre intercambios."
+      },
+      {
+        "id": "C",
+        "text": "El historial de conversación no se está enviando en las solicitudes API posteriores."
+      },
+      {
+        "id": "D",
+        "text": "Claude solo retiene dos turnos por defecto y requiere configuración explícita para ampliarlo."
+      }
+    ],
+    "explanation": "Por qué es correcta: las llamadas independientes a la API no comparten memoria automáticamente: si no se reenvía el historial, Claude no puede conocer el nombre proporcionado en turnos anteriores.\nPor qué B es la trampa principal: parece un problema de prompt, pero Claude no puede 'recordar mejor' información que literalmente no está presente en la solicitud actual."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-99": {
+    "question": "process_refund devuelve dos tipos de errores: técnicos transitorios como 503 o timeout (aprox. 5%) y errores de negocio permanentes como “Order exceeds 30-day return window” o “Item already refunded” (aprox. 12%). El agente desperdicia 3-4 turnos reintentando errores de negocio que nunca funcionarán y ambos tipos llegan solo como texto plano. ¿Cuál es la mejora más efectiva?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Agregar few-shot examples que enseñen a distinguir errores retriable y non-retriable analizando el texto."
+      },
+      {
+        "id": "B",
+        "text": "Devolver errores estructurados con retriable:false para errores de negocio y una explicación amigable para el cliente que Claude pueda usar."
+      },
+      {
+        "id": "C",
+        "text": "Agregar una tool check_refund_eligibility obligatoria antes de process_refund."
+      },
+      {
+        "id": "D",
+        "text": "Implementar retries automáticos a nivel de tool solo para errores técnicos y pasar los errores de negocio a Claude sin retries."
+      }
+    ],
+    "explanation": "Por qué es correcta: un campo retriable explícito evita retries imposibles y una explicación amigable permite a Claude comunicar correctamente el motivo al cliente.\nPor qué D es la trampa principal: reintentar automáticamente solo errores técnicos es útil, pero si los errores de negocio siguen siendo texto plano Claude recibe menos estructura para decidir y explicar el resultado."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-100": {
+    "question": "El agente maneja una disputa de facturación. Tras get_customer y lookup_order detecta un error de precio promocional que requiere aprobación de gerente, fuera de su nivel de autorización. ¿Cómo debería manejar esta escalación a mitad del proceso?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Intentar process_refund de todos modos y escalar solo si el sistema rechaza la transacción."
+      },
+      {
+        "id": "B",
+        "text": "Persistir toda la conversación y respuestas de tools en una base de datos y luego llamar escalate_to_human con un ID de referencia."
+      },
+      {
+        "id": "C",
+        "text": "Preparar un handoff estructurado con datos del cliente, información de la orden y el problema identificado antes de llamar escalate_to_human."
+      },
+      {
+        "id": "D",
+        "text": "Llamar escalate_to_human enviando únicamente el mensaje original del cliente."
+      }
+    ],
+    "explanation": "Por qué es correcta: el humano necesita un handoff accionable con cliente, orden, hallazgos y motivo de escalación, no volver a reconstruir todo desde cero.\nPor qué B es la trampa principal: persistir todo el historial conserva información, pero enviar un reference ID sin un resumen estructurado obliga al humano a revisar mucho contexto bruto."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-101": {
+    "question": "Tras ampliar las tools MCP con capacidades de delivery, el total pasó de 4 a 10 y la precisión de selección bajó de 88% a 71%. La mayoría de errores ocurre entre tools semánticamente solapadas: issue_credit frente a process_refund o check_delivery_status frente a lookup_order. ¿Qué enfoque elimina estructuralmente ese solapamiento?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Consolidar tools solapadas: fusionar issue_credit y process_refund en resolve_compensation con un parámetro action e integrar check_delivery_status dentro de lookup_order con un flag include_tracking."
+      },
+      {
+        "id": "B",
+        "text": "Agregar few-shot examples al system prompt mostrando cuándo elegir cada tool ambigua."
+      },
+      {
+        "id": "C",
+        "text": "Usar tool search con defer_loading para las seis nuevas tools y dejar cargadas siempre las cuatro originales."
+      },
+      {
+        "id": "D",
+        "text": "Dividir las tools entre dos subagentes, uno financiero y otro de delivery, con un coordinador que enrute."
+      }
+    ],
+    "explanation": "Por qué es correcta: fusionar capacidades que compiten semánticamente elimina la decisión ambigua en el origen; el modelo ya no tiene dos tools casi equivalentes entre las que equivocarse.\nPor qué D es la trampa principal: separar dominios reduce parte del espacio de herramientas, pero dentro del subagente financiero seguirían coexistiendo process_refund e issue_credit y la ambigüedad no desaparece."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-102": {
+    "question": "Implementas la lógica de escalación que decide cuándo llamar escalate_to_human. ¿Qué enfoque identifica de forma más fiable los casos que realmente requieren intervención humana?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Construir un rules engine que mapee tipos de problema, segmentos de cliente y categorías de producto a decisiones de escalación, eliminando el juicio del modelo."
+      },
+      {
+        "id": "B",
+        "text": "Indicar al agente que escale cuando el cliente pida un humano, cuando el caso requiera excepciones de política o cuando ya no pueda avanzar de forma significativa."
+      },
+      {
+        "id": "C",
+        "text": "Usar análisis de sentimiento y escalar cuando la puntuación de frustración supere un threshold."
+      },
+      {
+        "id": "D",
+        "text": "Escalar tras tres tool calls consecutivas que no resuelvan el problema."
+      }
+    ],
+    "explanation": "Por qué es correcta: combina tres señales directamente relacionadas con la necesidad real de intervención humana: petición explícita, autoridad/política fuera del agente y falta de progreso útil.\nPor qué A es la trampa principal: un rules engine es determinista, pero una taxonomía fija de tipos y segmentos puede no capturar casos nuevos o contextuales que también requieren un humano."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-103": {
+    "question": "Compliance exige que reembolsos superiores a $500 escalen automáticamente a un humano; la regla no puede depender de la discreción del modelo. Aunque el system prompt es claro, en producción el agente procesa directamente algunos reembolsos altos. ¿Cómo garantizas el cumplimiento?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Agregar few-shot examples con importes $400, $500 y $600 mostrando el comportamiento correcto."
+      },
+      {
+        "id": "B",
+        "text": "Modificar la tool de refund para que devuelva un error “Amount exceeds policy limit—please escalate” cuando supere el límite."
+      },
+      {
+        "id": "C",
+        "text": "Implementar un hook que intercepte tool calls; si el importe supera $500, bloquear la operación e invocar escalación humana."
+      },
+      {
+        "id": "D",
+        "text": "Reforzar el system prompt con lenguaje enfático como “MUST” y “NEVER”."
+      }
+    ],
+    "explanation": "Por qué es correcta: la regla de compliance debe aplicarse fuera del juicio probabilístico del modelo: el hook puede bloquear determinísticamente la tool call y forzar la escalación.\nPor qué B es la trampa principal: impedir que la tool procese el importe protege la transacción, pero todavía depende de que el agente interprete el error y ejecute correctamente la escalación requerida."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-104": {
+    "question": "Cuando el agente llama lookup_order y recibe detalles que muestran que el artículo se compró hace 45 días, ¿cómo determina el agentic loop si debe llamar después process_refund o escalate_to_human?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Sigue un árbol de decisión preconfigurado que mapea atributos de la orden a tools específicas."
+      },
+      {
+        "id": "B",
+        "text": "Los detalles de la orden se agregan a la conversación y el modelo razona qué acción tomar."
+      },
+      {
+        "id": "C",
+        "text": "La capa de orquestación enruta automáticamente a la siguiente tool según el campo status."
+      },
+      {
+        "id": "D",
+        "text": "El agente ejecuta los pasos restantes de una secuencia de tools planificada al inicio."
+      }
+    ],
+    "explanation": "Por qué es correcta: en un agentic loop el tool_result se añade al contexto y el modelo usa esa nueva evidencia, junto con instrucciones y políticas, para decidir la siguiente acción.\nPor qué A es la trampa principal: muchos sistemas tradicionales usan decision trees, pero el comportamiento descrito de un agent loop no requiere una ruta preconfigurada para cada atributo."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-105": {
+    "question": "Un cliente consulta por una garantía y resolverla requiere varias tool calls secuenciales: get_customer, lookup_order y luego process_refund o escalate_to_human según elegibilidad. Implementas el agentic loop con Claude API. ¿Cuál es el mecanismo principal para decidir si continuar o detener el loop?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Contar tool calls y salir cuando se alcance un máximo preconfigurado."
+      },
+      {
+        "id": "B",
+        "text": "Revisar stop_reason en cada respuesta API: continuar mientras sea tool_use y salir cuando cambie a end_turn u otro valor terminal."
+      },
+      {
+        "id": "C",
+        "text": "Cambiar manualmente tool_choice a none después de la última tool esperada."
+      },
+      {
+        "id": "D",
+        "text": "Comprobar si la respuesta contiene un bloque de texto; si hay texto, asumir que ya es la respuesta final."
+      }
+    ],
+    "explanation": "Por qué es correcta: stop_reason es la señal explícita de la API: tool_use indica que el loop debe ejecutar una tool y continuar; end_turn u otro estado terminal indica que debe finalizar o manejar ese cierre.\nPor qué D es la trampa principal: una respuesta puede contener texto y al mismo tiempo solicitar tools; la mera presencia de un bloque de texto no es una condición fiable de terminación."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-106": {
+    "question": "Un cliente plantea tres temas en una sesión: reembolso en turnos 1-15, suscripción en 16-30 y cambio de método de pago en 31-45. En el turno 48 pregunta “¿Qué pasó con mi reembolso?” y la conversación se acerca al límite de contexto. ¿Qué estrategia mantiene mejor la capacidad de atender todos los temas?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Usar una sliding window que conserve solo los 30 turnos más recientes."
+      },
+      {
+        "id": "B",
+        "text": "Extraer y persistir datos estructurados de cada issue —IDs de orden, importes, estados— en una capa de contexto separada."
+      },
+      {
+        "id": "C",
+        "text": "Confiar en tools MCP para volver a consultar datos cuando el cliente mencione temas antiguos."
+      },
+      {
+        "id": "D",
+        "text": "Resumir los turnos anteriores en una narrativa y mantener historial completo solo para el issue activo."
+      }
+    ],
+    "explanation": "Por qué es correcta: una capa de estado estructurado conserva datos esenciales de cada issue aunque sus turnos originales salgan de la ventana de contexto.\nPor qué D es la trampa principal: un resumen narrativo ahorra contexto, pero puede perder campos exactos, estados y referencias entre varios asuntos independientes."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-107": {
+    "question": "Los logs muestran manejo inconsistente de errores de lookup_order: a veces reintenta más de 5 veces un ID inexistente, a veces escala inmediatamente ante fallos de red temporales y otras pide aclaraciones cuando el problema es un permiso backend. La tool MCP devuelve siempre el mismo mensaje genérico “Operation failed”. ¿Cuál es la mejora más efectiva?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Enriquecer los errores con metadata estructurada: errorCategory como transient/validation/permission, un booleano isRetryable y una descripción de la causa."
+      },
+      {
+        "id": "B",
+        "text": "Aplicar exponential backoff en el servidor MCP para todos los errores y devolverlos al agente solo tras agotar retries."
+      },
+      {
+        "id": "C",
+        "text": "Crear una tool analyze_error que el agente llame después de cada fallo para clasificarlo y recomendar acción."
+      },
+      {
+        "id": "D",
+        "text": "Agregar few-shot examples al system prompt que enseñen a interpretar patrones de texto de error."
+      }
+    ],
+    "explanation": "Por qué es correcta: el problema raíz es que todos los fallos se ven iguales; categoría, reintento permitido y causa proporcionan las señales necesarias para una política de recuperación consistente.\nPor qué C es la trampa principal: una tool analyze_error podría clasificar el fallo, pero añade otra llamada y complejidad para información que debería venir directamente de la tool que conoce la causa."
+  },
+  "claude-certified-developer-preguntas-tutoría-guiada-108": {
+    "question": "Durante pruebas, cuando un cliente dice “necesito un reembolso de mi compra reciente”, el agente llama process_refund inmediatamente y rellena order_id con un valor plausible inventado en lugar de llamar primero lookup_order. La operación falla porque el ID no existe. ¿Qué cambio ataca directamente la causa raíz?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Actualizar la descripción de process_refund para indicar explícitamente que order_id debe obtenerse de una llamada previa a lookup_order y nunca debe suponerse ni inventarse."
+      },
+      {
+        "id": "B",
+        "text": "Preparsear mensajes de clientes para extraer cualquier order ID mencionado e inyectarlo en el contexto."
+      },
+      {
+        "id": "C",
+        "text": "Agregar validación server-side que compruebe si el order_id existe antes de ejecutar el refund y devuelva error si no."
+      },
+      {
+        "id": "D",
+        "text": "Cambiar tool_choice de auto a any para obligar al agente a usar una tool en cada turno."
+      }
+    ],
+    "explanation": "Por qué es correcta: la descripción de process_refund debe expresar la procedencia obligatoria de order_id y prohibir explícitamente inventarlo, guiando al modelo a llamar primero lookup_order.\nPor qué C es la trampa principal: la validación server-side es una buena defensa adicional, pero solo detecta el ID inventado después de que el agente ya cometió el error de razonamiento y selección de tools."
   }
 }

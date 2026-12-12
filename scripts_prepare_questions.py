@@ -28,7 +28,7 @@ CERT_CONFIGS = {
         "name": "Claude Certified Developer",
         "source_md": CONTENT_CERT_DIR / "claude-certified-developer" / "balotarios.md",
         "target_json": DATA_CERT_DIR / "claude-certified-developer.json",
-        "expected_count": 308,
+        "expected_count": 416,
         "category_rules": [
             ("accelerators_ip_contribution", "Accelerators & IP Contribution", (
                 "taxonomy", "deterministic workflow", "autonomous agent over", "workflow over",
@@ -104,10 +104,10 @@ def parse_certification_file(cert_id, config):
         except Exception as e:
             print(f"[{cert_id}] Aviso al cargar traducciones: {e}")
 
-    for section in re.split(r"(?m)(?=^# Balotario \d+\s*$)", text):
+    for section in re.split(r"(?m)(?=^# (?:Balotario \d+|Preguntas tutoría guiada)\s*$)", text):
         if not section.strip():
             continue
-        balotario_match = re.search(r"^# (Balotario \d+)", section, re.M)
+        balotario_match = re.search(r"^# (Balotario \d+|Preguntas tutoría guiada)\s*$", section, re.M)
         if not balotario_match:
             continue
         balotario = balotario_match.group(1)

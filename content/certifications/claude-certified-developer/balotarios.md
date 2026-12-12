@@ -4430,3 +4430,1629 @@ Explicación
 An MCP server can see everything sent to it and shape what the agent believes, so apply supply chain discipline: review source and pin a version to avoid unreviewed updates (A), give it minimum-scope credentials (B), enable only the tools you need to shrink the attack surface (C), and monitor tool calls for anomalies (E). Connecting any useful-looking server without review (D) invites malicious tool descriptions, data exfiltration and prompt injection.
 
 Fuente oficial: [Anthropic Docs: Model Context Protocol (MCP)](https://docs.anthropic.com/en/docs/agents-and-tools/mcp)
+
+# Preguntas tutoría guiada
+
+Cuestionario de práctica: Claude Certified Developer - Preguntas tutoría guiada
+Preguntas en inglés con clave de respuestas
+Preguntas
+
+Pregunta 1
+A teammate has asked you to explain when a Skill would be the right choice over an MCP server. The teammate is unsure how to distinguish them when both can be reused across teams. How would you explain the distinction?
+A. A Skill is preferable for cross-team reuse because it loads more efficiently than an MCP server during normal or typical multi-team workloads.
+B. A Skill is the older mechanism and an MCP server is the newer one, so the team should prefer an MCP server for anything the team builds going forward.
+C. A Skill bundles prompts, scripts, and data into a package the model loads as a unit, while an MCP server exposes tools, resources, and prompts through a standard client interface.
+D. A Skill and an MCP server are equivalent extension mechanisms that the team can use interchangeably for anything that needs to be accessible across teams.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Un Skill empaqueta instrucciones y recursos reutilizables para enseñar un flujo de trabajo; un servidor MCP expone capacidades mediante una interfaz estándar.
+Por qué D es la trampa principal: Suena razonable porque ambos son mecanismos reutilizables, pero no son equivalentes: Skill empaqueta comportamiento; MCP expone capacidades mediante un protocolo.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 2
+Your Claude agent's hooks are currently triggered for every action, which slows down the agent significantly even when actions pose no meaningful risk. You want to scope hooks more carefully. How would you scope the hooks?
+A. Replace hooks with system prompt instructions on the grounds that prompt instructions can produce the same enforcement that hooks produce on the agent's actions.
+B. Scope hooks to only the high-risk actions, such as destructive operations or sensitive data access, and remove hooks from low-risk actions to balance safety with performance.
+C. Disable the agent during peak hours so the hook overhead does not slow the application down during the busiest periods of operation.
+D. Disable all hooks while the team re-scopes them, treating the period of no hook enforcement as a temporary state during the work.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: Los hooks añaden sobrecarga. Conviene reservarlos para acciones de alto riesgo y evitar penalizar el flujo normal.
+Por qué A es la trampa principal: Un prompt puede orientar al modelo, pero no reemplaza un control de enforcement. Los hooks deben mantenerse donde el riesgo lo justifica.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 3
+A teammate has submitted a pull request that adds a Claude-powered feature to your service. The code works, but prompt and model configuration are hard-coded inline, error handling is missing, and there are no tests for the integration. What would you request during code review?
+A. Approve the pull request and add the missing pieces yourself in a follow-up commit so the teammate can move on immediately.
+B. Approve the pull request as-is, on the grounds that the feature works in the happy path and the missing pieces can be added in later commits.
+C. Request changes that move prompt and model configuration to a configurable location, add error handling, and add tests for the integration.
+D. Request changes that move prompt and model configuration to a configurable location and add error handling, but leave the missing tests as a follow-up release item.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Antes de aprobar una integración para producción deben existir configuración externa, manejo de errores y pruebas que eviten regresiones.
+Por qué D es la trampa principal: Es casi correcta, pero deja los tests para despues. La integracion debe llegar al merge con manejo de errores y pruebas, no con deuda critica pendiente.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 4
+The team is debating whether to build a new capability as a custom tool or to use an existing built-in tool that nearly supports the specific feature. How would you decide?
+A. Examine the custom tool option by scoping the implementation effort and determining whether the additional capability justifies the development and maintenance cost.
+B. Evaluate whether the missing feature can be addressed by extending the built-in tool or warrants a custom tool.
+C. Identify whether the team has previously built similar custom tools and use those precedents to determine an approach consistent with the existing codebase.
+D. Review the built-in tool's documentation and assess whether its existing capabilities are sufficient before considering modification or extension.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: Primero se valida si la herramienta existente ya cubre el caso. Solo si queda una brecha real se justifica extenderla o crear una herramienta propia.
+Por qué B es la trampa principal: Parece equilibrada, pero empieza decidiendo entre extension y custom antes de comprobar en la documentacion si la herramienta built-in ya cubre el caso.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 5
+A Claude application is producing outputs that drift away from the expected JSON format after several conversation turns. The first few turns produce correctly formatted output, but later turns gradually lose structure. How would you address the drift?
+A. Restart the application after every turn and monitor whether the format remains consistent across subsequent interactions.
+B. Truncate every response to the first few characters, validate that the truncated output matches the expected JSON structure, and log any mismatches for review.
+C. Identify the failure mode as format drift, examine how the conversation context evolves over turns, and address the drift through context management or output validation.
+D. Switch to a smaller Claude model and re-test the application to determine whether the drift persists across conversation turns.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: El patrón apunta a degradación por contexto acumulado. Deben revisarse el contexto y la validación estructural de la salida.
+Por qué D es la trampa principal: Cambiar a un modelo menor puede parecer una solucion de estabilidad, pero no ataca la causa: el formato se degrada a medida que crece el contexto.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 6
+You have just shipped a new Claude-powered application to production. The development phase is complete, and the system is now in active use by internal teams. What is the next phase of work for this system?
+A. Run a formal post-deployment review that assesses the development phase before the team does any further work on the system.
+B. Hand the system over to a separate operations team that will manage it independently of the development team going forward.
+C. Retire the system, since shipping is the final lifecycle stage for any application that reaches production.
+D. Operating and maintaining the system, including monitoring, responding to issues, and planning evolution.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: Después del despliegue empieza la operación: monitoreo, respuesta a incidentes, mantenimiento y evolución del sistema.
+Por qué A es la trampa principal: Una revision post-deployment puede ser util, pero el sistema ya esta en uso: la siguiente fase real es operar y mantener.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 7
+The team's Claude application has been in production for a year, and the team has decided to formalize its testing strategy. Currently, the team writes ad-hoc tests for individual features but has no overall testing approach. What testing approach would you formalize?
+A. Define a single testing approach that uses end-to-end tests and apply it consistently across all new features as they are added to the codebase.
+B. Adopt a test-driven development practice where unit tests are written before each feature is implemented and must pass before code is merged.
+C. Define unit tests for individual functions, integration tests for the Claude integration, and end-to-end tests for critical user flows, applied consistently across the codebase.
+D. Continue writing ad-hoc tests as features ship and introduce a peer review step to ensure each test adequately covers the feature being released.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Una estrategia completa combina pruebas unitarias, de integración y end-to-end, aplicadas de forma consistente.
+Por qué B es la trampa principal: TDD es una buena practica, pero aqui la trampa es reducir toda la estrategia a unit tests. Faltan integracion con Claude y E2E.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 8
+A team has deployed a multi-agent system in which a primary agent decomposes user requests and delegates subtasks to three specialized subagents. In production, subagents make redundant tool calls, occasionally exceed token budgets, and sometimes produce contradictory outputs. What is the most appropriate way to address these failures?
+A. Give each subagent read access to the other subagents' outputs so they can identify and resolve contradictions without routing back through the primary agent.
+B. Strengthen the primary agent's management layer to enforce per-subagent tool budgets, validate outputs against a defined schema before passing them forward, and establish explicit handoff contracts between stages.
+C. Add retry logic to each subagent so failed tool calls are retried automatically before escalation, and have each subagent log tool calls and outputs to a shared trace so the team can audit redundancy and contradictions after the fact.
+D. Collapse the three subagents into a single large-context model call that handles retrieval, analysis, and generation in one pass.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: Los fallos son de orquestación: presupuestos, validación y contratos de handoff deben imponerse desde la capa coordinadora.
+Por qué C es la trampa principal: Retries y trazas ayudan, pero son mitigacion/diagnostico. No corrigen presupuestos, contratos de handoff ni validacion entre etapas.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 9
+You are designing a multi-step Claude workflow where some steps must reason without seeing the full prior conversation history. The team wants to keep specific context isolated to specific steps. Which context engineering technique would you use?
+A. Embed the full prior history in each step regardless of whether the step needs the prior history for its reasoning.
+B. Context isolation through subagents or multi-step agentic workflows that scope each step's context to only what the step needs.
+C. Augment the context with all available content at every step so each step has access to the entire prior history of the workflow during its reasoning.
+D. Use a single global prompt that applies to every step in the workflow no matter what each step is reasoning about during its run.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: Cada etapa debe recibir únicamente el contexto necesario, evitando arrastrar historial irrelevante o sensible.
+Por qué C es la trampa principal: Dar mas contexto parece ayudar al razonamiento, pero contradice exactamente el requisito de aislamiento por etapa.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 10
+A new Claude model release improves several reasoning tasks but changes the format of its responses to multi-section system prompts. Initial evaluation shows 8% better reasoning but roughly 3% malformed output because of the format change. How would you decide whether to upgrade?
+A. Adapt the application's system prompt to the new model's format expectations and re-evaluate, then upgrade only if the adapted prompt eliminates the malformed output while preserving the reasoning improvements.
+B. Upgrade and add a downstream validation step that catches the 3 percent malformed output before it reaches users, treating the validation step as the mitigation for the format change.
+C. Upgrade immediately, because the 8 percent reasoning improvement outweighs the 3 percent malformed output rate across the application's typical request distribution.
+D. Stay on the previous model permanently to avoid the malformed output rate and any future format changes that subsequent model releases might introduce.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: No basta comparar 8% contra 3%. Primero se adapta el prompt, se reevalúa y solo se actualiza si se conserva la mejora sin introducir fallos de formato.
+Por qué B es la trampa principal: Validar despues puede contener el sintoma, pero el cambio de formato debe corregirse adaptando el prompt y re-evaluando antes del upgrade.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 11
+You are reviewing an architectural diagram for a Claude-powered travel-booking system. A top-level component interprets requests, routes and sequences subordinate components for flights, hotels, and ground transportation, and reconciles their outputs. Each subordinate component has its own tool list and short conversation history that is not shared with the others. Which architectural pattern does this most closely describe?
+A. A retrieval-augmented pattern, where the top-level component retrieves relevant context from the subordinate components' indexed data stores before generating each response.
+B. A pipeline pattern, where each component processes the user request in sequence and passes the full conversation history along with the request to the next component in the pipeline.
+C. A manager and supervisor pattern with isolated context per subagent, where the top-level agent coordinates specialized subagents that each maintain their own conversation history and tool list.
+D. A manager and supervisor pattern with shared context, where the top-level agent and the subagents all share a single conversation history that grows as the request flows through the system.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: El agente principal coordina subagentes especializados con herramientas y contexto independientes.
+Por qué D es la trampa principal: Es el mismo patron manager/supervisor, pero cambia el detalle decisivo: la pregunta dice que cada subagente tiene contexto aislado, no compartido.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 12
+A teammate asks why the team's Claude application is billed for output tokens at a different rate than input tokens. They had assumed the rate was the same for both. How would you explain the difference?
+A. Output tokens are not billed at all, because cost is determined entirely by the input tokens sent to the model on each request.
+B. Output tokens are typically billed at the same rate as input tokens, and the apparent rate difference is a billing error to report to Anthropic.
+C. Output tokens are typically billed at a lower rate than input tokens, because output tokens are cheaper to produce than input tokens are to process.
+D. Output tokens are typically billed at a higher rate than input tokens, and cost models for the application should reflect both rates separately.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: Entrada y salida tienen tarifas distintas; por eso el modelo de costes debe contabilizarlas por separado.
+Por qué C es la trampa principal: La explicacion de coste parece intuitiva, pero en la practica la salida suele tener una tarifa mayor. Input y output se modelan por separado.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 13
+You are designing a Claude application that will process customer support tickets in two stages: a triage stage that classifies tickets and a response stage that drafts replies. The team is debating whether to use a single Claude call or separate calls for each stage. How would you structure the application?
+A. Use separate Claude calls for triage and response, because each stage has distinct inputs, outputs, and success criteria that benefit from focused prompts.
+B. Use multiple Claude calls in parallel that each draft a complete ticket reply, then have a fourth Claude call select the best one to send to the customer.
+C. Use a single Claude call for both stages, on the grounds that a single call is cheaper than multiple calls in any production Claude application setup.
+D. Use a single Claude call for triage and then use a non-Claude rule-based system for response generation, on the grounds that rule-based systems are more reliable for drafting replies.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: Clasificar y redactar son tareas distintas; separarlas permite prompts, métricas y validaciones más específicas.
+Por qué C es la trampa principal: Optimizar solo por numero de llamadas/coste puede parecer eficiente, pero triage y redaccion tienen objetivos y criterios distintos.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 14
+You are designing a Claude application that requires structured JSON output for downstream processing. The output schema is well-defined, and downstream systems will reject malformed JSON. What would your application design do?
+A. Define a clear schema, structure the prompt to request output in that schema, and validate Claude's output against the schema before passing it downstream.
+B. Define a clear schema and structure the prompt to request output in that schema, with downstream systems handling any validation needed.
+C. Avoid structured output and use free-form text everywhere instead, on the grounds that free-form text is more flexible and handles edge cases better than structured schemas.
+D. Structure the prompt to request output in a schema that is described in plain English, with downstream systems parsing whatever shape Claude produces.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: Cuando el consumidor exige JSON válido, la aplicación debe definir el esquema, pedirlo explícitamente y validarlo antes de propagarlo.
+Por qué B es la trampa principal: Definir el schema y pedirlo esta bien, pero dejar la validacion al consumidor viola una frontera robusta: se valida antes de pasar downstream.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 15
+Your enterprise has a contract with AWS that requires Claude API calls to flow through Amazon Bedrock rather than the direct Anthropic API. Your team is building a new Claude application and is unfamiliar with this constraint. How would you build the application?
+A. Configure the application to invoke Claude through the Bedrock-compatible API path while keeping the application's logic provider-agnostic.
+B. Build the application against the direct Anthropic API and ignore the contractual requirement to route Claude calls through Amazon Bedrock.
+C. Build two parallel implementations of every call, one for the direct Anthropic API and one for Bedrock, and pick the faster one at runtime.
+D. Build the application against the direct Anthropic API now and migrate to Bedrock in a follow-up release once the team has more experience with the Bedrock API.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: La integración debe cumplir la restricción contractual desde el inicio, sin acoplar innecesariamente la lógica de negocio a un proveedor.
+Por qué D es la trampa principal: Parece una migracion pragmatica, pero incumple el contrato durante el periodo intermedio. El requisito de Bedrock aplica desde el inicio.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 16
+Your Claude application validates structured output but has been treating validation failures as terminal errors. Each validation failure causes the entire user request to fail. The team wants to handle validation failures more gracefully. How would you handle them?
+A. Treat validation failures as a recognized error path that triggers retry, repair, or fallback logic before failing the user request.
+B. Tell users that validation failures are unavoidable and instruct them to perform manual accuracy checks before relying on outputs.
+C. Pass validation failures directly to downstream systems and let each downstream system decide how to handle the malformed output.
+D. Disable output validation until the underlying cause of validation failures has been identified and addressed in a future release.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: Una salida inválida debe activar recuperación controlada antes de convertir el problema en un fallo definitivo para el usuario.
+Por qué C es la trampa principal: Delegar el error al downstream traslada datos invalidos a otra capa y aumenta el radio de fallo; la recuperacion debe ocurrir antes.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 17
+The Anthropic API deprecated a request parameter that your Claude application uses in approximately 40 places across the codebase. The notice gives a six-month migration window and recommends a replacement parameter with slightly different semantics. How would you respond?
+A. Swap all 40 call sites in a single change right away to prevent drawn-out migration work that will delay ongoing functioning.
+B. Add regression tests to cover the parameter's behavior, then migrate call sites in batches that you validate against the regression tests.
+C. Keep the deprecated parameter in place while writing a wrapper function around it to insulate the rest of the codebase from the eventual change.
+D. Migrate all 40 call sites in a single change near the removal date to ensure the deprecated parameter continues to work as long as possible.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: Como la semántica cambia, las pruebas de regresión permiten migrar gradualmente y detectar diferencias antes de producción.
+Por qué C es la trampa principal: Un wrapper reduce acoplamiento, pero no elimina la dependencia del parametro deprecado ni resuelve la diferencia semantica del reemplazo.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 18
+Your Claude application's API keys are stored in a secrets manager. The team is debating whether the same key should be used in development, staging, and production environments. How would you handle the keys across environments?
+A. Use distinct keys for each environment so a compromise in one environment does not affect the others during normal operation across the application's lifecycle.
+B. Rotate the same key across environments at random intervals on the grounds that random rotation provides isolation between environments without requiring distinct keys.
+C. Use a single development key everywhere on the grounds that production keys are too risky to deploy across the application's three environments during normal operation.
+D. Use the same key across all environments for simplicity and treat the propagation of any compromise as a known operational tradeoff for the team's key management approach.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: La separación por entorno reduce el blast radius y evita que una fuga en desarrollo comprometa producción.
+Por qué B es la trampa principal: Rotar una clave compartida suena seguro, pero no crea aislamiento entre ambientes: un compromiso sigue afectando a todos.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 19
+Your team's Claude agent has accumulated several customizations that bypass the SDK's defaults, including custom history management, retry logic, and error handling. A teammate proposes reverting all customizations to make the codebase easier to maintain. How would you advise the team?
+A. Migrate the agent off the SDK and rebuild it with a custom loop.
+B. Decide on each customization individually based on its original reason and the SDK's current capabilities.
+C. Revert all customizations to the SDK's defaults to standardize the codebase.
+D. Keep all customizations, trusting that the tech lead's original reasoning is still valid.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: No conviene conservar ni eliminar todo de forma automática. Cada personalización debe reevaluarse según su necesidad actual.
+Por qué C es la trampa principal: Volver a defaults mejora uniformidad, pero hacerlo en bloque ignora que algunas customizaciones pueden seguir siendo necesarias.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 20
+You are designing an agent that handles a multi-step research task. You want the agent to break the task into smaller pieces, hand each piece to a focused subagent, and consolidate the results. Which agent pattern would you apply?
+A. An orchestrator and subagent pattern with specialized subagents assigned to each subtask.
+B. Use a context-window pruning pattern that drops each subtask's content after the agent moves on.
+C. Use a memory pattern that stores the entire research history in advance, before any subtask begins execution.
+D. Use a single tool-use loop that includes every tool the agent might need across all subtasks.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: El orquestador descompone el trabajo, delega en subagentes y consolida sus resultados.
+Por qué B es la trampa principal: Pruning es una tecnica valida para contexto, pero la pregunta pide delegar subtareas a especialistas y consolidarlas: eso es orquestacion.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 21
+You are designing a Claude application that maintains user sessions across multi-turn conversations. The product team has asked how the application should handle session lifecycle: when sessions should expire, how state is reset, and how stale context is prevented from leaking into new conversations. How would you design session lifecycle?
+A. Define explicit session expiration rules but rely on users to start new conversations when they want fresh context, with no automatic reset triggers in the application.
+B. Define a single short session timeout that applies across all conversations and treat the timeout as the application's complete session lifecycle mechanism.
+C. Define explicit session expiration rules, state reset triggers, and rules for starting fresh sessions so stale context does not leak into new conversations.
+D. Define state reset triggers tied to specific application events but apply them across all sessions globally, with no per-session expiration rules.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: El ciclo de vida debe definir expiración, resets y creación de sesiones nuevas para evitar contexto obsoleto.
+Por qué A es la trampa principal: Tiene expiracion, pero deja el reset fresco en manos del usuario. Sin triggers automaticos, el contexto viejo puede filtrarse.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 22
+Your Claude agent has access to a tool that retrieves customer records. The agent occasionally calls the tool with arguments the schema does not declare, and the downstream service returns an error each time. A teammate proposes loosening the schema so the tool accepts whatever arguments the model produces. How would you respond?
+A. Keep the schema strict, validate arguments before dispatching, and return a structured error so the agent can retry.
+B. Remove the schema entirely and rely on the downstream service to reject invalid calls, treating the downstream service as the team's primary enforcement layer.
+C. Add a system prompt instruction telling the model to produce schema-conforming arguments, treating the prompt instruction as the primary mechanism for keeping the agent's tool calls valid.
+D. Loosen the schema as the teammate proposed so the downstream service receives every call the agent makes during normal operation.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: El contrato de la herramienta debe permanecer estricto. Los argumentos inválidos se bloquean antes de llegar al servicio y se devuelve un error útil para reintentar.
+Por qué C es la trampa principal: Instruir al modelo para respetar el schema ayuda, pero es probabilistico. El schema estricto y la validacion son el mecanismo de enforcement.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 23
+The team is debating whether to integrate with the Claude API directly or through a third-party abstraction layer that supports multiple LLM providers. All current and projected use cases run on Claude, no customer has requested portability, and the roadmap does not mention multi-provider support for the next two years. The abstraction would add roughly 15% overhead in code complexity and another dependency. Which integration approach would you recommend?
+A. Direct integration with Claude through its SDK, because no multi-provider need exists and abstraction would add complexity that does not pay off.
+B. Build a custom multi-provider abstraction layer in-house so the team controls every part of the abstraction the application uses for its API calls.
+C. Use the third-party abstraction layer, on the grounds that multi-provider support is valuable for any application as a matter of long-term flexibility across vendors.
+D. Use both integration paths in parallel, where the application uses each path on different runs to compare which performs better in production over time.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: Sin una necesidad real de portabilidad, introducir una abstracción multiproveedor sería complejidad prematura.
+Por qué C es la trampa principal: La portabilidad futura suena arquitectonicamente elegante, pero sin necesidad prevista agrega 15% de complejidad y otra dependencia: YAGNI.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 24
+You are building a Claude application that needs to deliver model output to end users as it is generated, instead of waiting for the full response to complete. Which Claude API mechanism would you use?
+A. Use the batch API, which delivers full responses after a delay suitable for non-interactive workloads.
+B. Use structured JSON output, which delivers responses only after the model has finalized the JSON shape across the entire response.
+C. Streaming responses, which deliver tokens incrementally as the model generates them so users see output progressively.
+D. Use prompt caching, which speeds up the cost profile of future requests and does not affect the delivery timing of the first response.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Streaming permite mostrar la respuesta progresivamente conforme se generan los tokens.
+Por qué B es la trampa principal: Structured output controla la forma de la respuesta, no que el usuario la reciba token a token. Para eso se necesita streaming.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 25
+You are running Claude Code as part of an automated continuous integration pipeline. The pipeline needs Claude Code to execute well-defined tasks without prompting for confirmation, and the output needs to be captured for downstream processing. How would you configure the pipeline?
+A. Run Claude Code in interactive mode and have a developer manually approve every confirmation prompt while the pipeline executes its tasks.
+B. Run Claude Code in headless mode with the required permissions configured in settings.json and capture its output for downstream processing.
+C. Disable Claude Code's confirmation prompts globally across all environments so the pipeline runs without interruption from any prompt.
+D. Replace Claude Code with a different tool that does not require any configuration to operate without confirmation prompts in the pipeline.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: Un pipeline CI necesita ejecución no interactiva, permisos preconfigurados y salida capturable.
+Por qué C es la trampa principal: Desactivar confirmaciones globalmente parece resolver CI rapido, pero elimina controles en todos los entornos. Headless + permisos acotados es mas seguro.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 26
+Your Claude application uses structured output that is consumed by downstream code. The team wants to handle malformed or unexpected output gracefully so it does not crash downstream systems. What is the best choice for handling this issue?
+A. Silently drop any output that does not match expectations so downstream systems do not see the malformed output the application receives from the model.
+B. Crash on any unexpected output and require manual recovery on affected requests the application handles during normal operation.
+C. Use the output the model produces and leave schema enforcement to a later phase of production after the application is more complete.
+D. Apply defensive parsing to handle unexpected fields, missing values, and type mismatches that the downstream code might otherwise crash on.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: El consumidor debe tolerar y gestionar entradas inesperadas en lugar de asumir que toda salida será perfecta.
+Por qué A es la trampa principal: Descartar silenciosamente evita un crash, pero oculta el error y puede perder resultados. Defensive parsing permite degradacion controlada.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 27
+A teammate has asked you to explain the difference between context engineering and prompt engineering. They have heard the terms used interchangeably and are unsure how each applies to a Claude application that processes long-running multi-step tasks. How would you describe the distinction?
+A. Prompt engineering shapes individual prompts for specific outputs, while context engineering manages how content flows across turns and steps and keeps relevant state visible.
+B. Prompt engineering is the older term for prompt design, while context engineering is the newer term that has replaced it in modern Claude applications across the industry.
+C. Prompt engineering focuses on the model's response, while context engineering focuses on the user's input across many sessions in a long-running multi-step Claude application.
+D. Prompt engineering and context engineering each address content the team gives Claude, but the team can group them under a single workflow because the practices use overlapping techniques.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: Prompt engineering diseña instrucciones concretas; context engineering decide qué información está disponible y cómo fluye durante todo el proceso.
+Por qué D es la trampa principal: Hay tecnicas solapadas, pero no son lo mismo: prompt engineering diseña instrucciones puntuales; context engineering gestiona estado y flujo entre pasos.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 28
+A Claude application's content policy specifies categories of content it should not produce under any circumstances. The application currently has no enforcement mechanism, and matching content is appearing in outputs. How would you enforce the content policy?
+A. Move enforcement to users by asking them to report policy violations in responses they have already received.
+B. Have the model review its own responses against the content policy and revise any output it judges non-compliant.
+C. Expand the system prompt with explicit instructions and examples for every prohibited category, treating the prompt as the enforcement mechanism.
+D. Add deterministic output filtering that checks every response against the content policy before it reaches the user.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: Cuando una regla debe cumplirse siempre, conviene una capa externa de enforcement que no dependa solo del comportamiento probabilístico del modelo.
+Por qué C es la trampa principal: Un system prompt muy explicito puede reducir violaciones, pero no es una barrera deterministica para una politica de "nunca".
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 29
+You are choosing between using STDIO-based communication and HTTP-based communication for an MCP server. The server will be invoked by a Claude Code session running locally. Which communication pattern would you use?
+A. Use HTTP polling against the MCP server, treating HTTP as a substitute for the standard MCP communication patterns.
+B. Use HTTP on the grounds that HTTP is preferable to STDIO in any context the application might encounter during normal operation.
+C. STDIO because STDIO is well-suited to local process communication and avoids unnecessary network setup.
+D. Use STDIO and HTTP simultaneously for redundancy, with the team running two communication patterns at the same time across Claude Code sessions.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Para procesos locales, STDIO es más simple y evita levantar puertos o infraestructura de red innecesaria.
+Por qué B es la trampa principal: HTTP es familiar y general, pero no es siempre mejor. Para un proceso MCP local invocado por Claude Code, STDIO evita red innecesaria.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 30
+You are explaining to a stakeholder why running the same Claude prompt twice can produce slightly different results. The stakeholder is concerned this means the application is broken. How would you address the stakeholder's concern?
+A. Tell the stakeholder the variation is a bug that the team will fix in the next release of the application, then create a work ticket to fix the bug.
+B. Tell the stakeholder the variation comes from network latency and that switching to a faster network connection will produce more consistent results across runs.
+C. Tell the stakeholder the variation is caused by Claude being updated continuously by Anthropic, and that switching to a fixed model snapshot will eliminate the variation entirely.
+D. Explain that LLMs are non-deterministic by default due to sampling, and describe how the application handles this through validation, retries, or temperature adjustment.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: La variabilidad es una característica normal de generación probabilística y debe gestionarse con controles de aplicación.
+Por qué C es la trampa principal: Fijar una version reduce cambios entre releases, pero no elimina la variabilidad probabilistica de generacion del mismo modelo.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 31
+The application's prompt was written months ago and has not been updated. Evals show that it performs well on common cases but underperforms on a specific category of inputs that has grown in volume. How would you respond?
+A. Replace the prompt with a new one aligned to the underperforming category, treating any common-case performance change as a known tradeoff.
+B. Iterate on the prompt to address the underperforming category, validate the change with evals, and continue refining as needed.
+C. Add the underperforming category to a separate Claude application with its own prompt so the original prompt does not change.
+D. Tell users to avoid the underperforming category by adding warnings in the application's user interface about handled inputs.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: Las mejoras de prompt deben basarse en evidencia de evals y validarse para evitar regresiones en casos comunes.
+Por qué A es la trampa principal: Atacar directamente el caso debil parece correcto, pero reemplazar el prompt de golpe puede degradar los casos comunes. Hay que iterar y medir con evals.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 32
+You are setting up a Claude application that will run a mix of multi-turn conversations and one-off requests. You want to use caching techniques to reduce token costs where they apply. A teammate suggests caching the model's output as well. What would you apply prompt caching to?
+A. Apply prompt caching to nothing, because prompt caching does not affect cost in any application that mixes multi-turn conversations and one-off requests in a single deployment.
+B. Apply prompt caching only to the user's input portion of each request because user input is the part of the prompt that varies the most across normal operation.
+C. The static portions of prompts that are repeated across requests, such as system prompts, instructions, or shared context.
+D. Apply prompt caching to the model's output, treating the response from each request as cacheable content the application can return on similar future queries.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Prompt caching reutiliza partes repetidas del input; cachear respuestas completas es otro mecanismo distinto a nivel de aplicación.
+Por qué D es la trampa principal: Cachear respuestas puede existir a nivel de aplicacion, pero no es prompt caching. Prompt caching reutiliza prefijos de entrada repetidos.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 33
+You are deciding between Claude models for a task. The team has identified three relevant tradeoff dimensions: quality, latency, and cost. Which model is the right choice?
+A. Choose the model that satisfies the task's latency requirement first, then evaluate it against quality and cost thresholds to confirm the selection is acceptable across all three dimensions.
+B. The model that fits the task's quality, latency, and cost requirements together, recognizing that improving one dimension typically affects the others.
+C. Choose the model that meets the task's cost target within a defined latency budget, with quality validated against a representative sample of inputs after the model is selected.
+D. Choose the model that meets the task's quality requirements at an acceptable latency, with cost reviewed separately once the quality and latency bar has been established.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: La elección debe optimizar el equilibrio entre las tres dimensiones, no una sola de forma aislada.
+Por qué A es la trampa principal: Priorizar latencia primero introduce un sesgo artificial. La seleccion debe cumplir calidad, latencia y coste como un conjunto de tradeoffs.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 34
+The Claude application your team built has grown over six months, and the prompt-handling code has accumulated duplication and tangled control flow. The functionality is working, but new features are getting harder to add. How would you address this?
+A. Move all the prompt-handling code into a single large function to reduce the number of files developers have to navigate when reading the code.
+B. Refactor the prompt-handling code in small increments as part of each new feature ticket, treating the cleanup as a side effect of feature work.
+C. Continue adding features and plan a refactoring pass after the next two release cycles when the team has more bandwidth for internal work.
+D. Plan a refactoring pass to consolidate duplicated logic, separate concerns, and simplify control flow before adding new features.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: Cuando la deuda técnica ya frena el desarrollo, conviene una refactorización estructural antes de seguir acumulando complejidad.
+Por qué B es la trampa principal: Refactor incremental suele ser buena practica, pero aqui la deuda ya hace dificil agregar features; se justifica un refactor estructural dedicado.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 35
+You are building an agent that needs to call several internal APIs and a database in a structured, repeatable way. Your team has decided to use the Claude Agent SDK rather than build a custom loop. How would you set up the tools and execution loop?
+A. Use the SDK's tool interface and write the loop and history layer in the team's own code.
+B. Use the SDK's tool interface and let the SDK handle the loop, dispatch, and history.
+C. Call the Messages API directly and let the model format its tool calls in plain text.
+D. Use the SDK's tool interface and loop, with conversation history stored in a separate team database.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: Si el objetivo de adoptar el SDK es evitar un loop propio, se aprovechan sus mecanismos estándar de herramientas, dispatch e historial.
+Por qué D es la trampa principal: Persistir history en una BD puede ser valido si existe ese requisito, pero el escenario no lo pide; reintroduce complejidad que el Agent SDK ya resuelve.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 36
+A teammate has asked why your Claude application sometimes produces a response that includes the prompt text repeated back, and other times produces a response with the prompt text rephrased. They suspect a bug in the application's request construction. How would you respond?
+A. Confirm that the variation is a bug in the application's request construction and start investigating which part of the application is producing the inconsistent prompt text.
+B. Explain that LLMs generate output token by token, and variation in how prompt content appears in output is a property of generation, not a bug in request construction.
+C. Tell the teammate that the variation is caused by the application sending two different prompts on different runs and propose a code change that pins the system prompt to a single version.
+D. Tell the teammate that the variation depends on which Claude model serves the request, and recommend pinning the application to a single model version to make the output behavior consistent.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: Repetir o parafrasear partes del prompt puede variar entre ejecuciones sin que la aplicación esté construyendo mal la solicitud.
+Por qué C es la trampa principal: Asume que existen dos prompts distintos sin evidencia. El mismo prompt puede aparecer literal o parafraseado por la naturaleza generativa del LLM.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 37
+You are setting up the configuration management approach for a new Claude Code project. Your team will use CLAUDE.md files and settings.json files to control behavior, and you want to make sure changes are tracked and reviewable. What would the configuration management approach do?
+A. Version-control CLAUDE.md and settings.json files in a separate repository from the project's source code, so configuration evolves independently from the application code over time.
+B. Version-control CLAUDE.md and settings.json files alongside the project's source code, with changes reviewed through standard pull request workflows.
+C. Duplicate CLAUDE.md and settings.json files in multiple repositories to provide redundancy, on the grounds that a single source of truth is risky for project configuration.
+D. Version-control CLAUDE.md alongside the project's source code and settings.json files in a separate repository from the project's source code.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: La configuración afecta al comportamiento del proyecto y debe evolucionar, auditarse y revisarse junto con el código.
+Por qué A es la trampa principal: Separar configuracion en otro repo parece limpio, pero puede desincronizar comportamiento y codigo. Conviene versionarlos y revisarlos juntos.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 38
+A Claude application is occasionally refusing to answer questions that should be in scope, including questions it has answered correctly in the past. You want to investigate. What is the first step of your investigation?
+A. Test whether removing or adjusting those instructions resolves the behavior.
+B. Identify which questions have been refused and compare them against previously answered questions to determine what changed between the successful and refused interactions.
+C. Examine traces of the refused requests to identify what triggers the refusal, whether input patterns, system prompt content, or other context.
+D. Assess whether the refusals cluster around specific input patterns, question types, or time periods by analyzing the distribution of refused requests in the logs.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Antes de cambiar prompts o parámetros conviene inspeccionar la evidencia completa de las ejecuciones rechazadas.
+Por qué B es la trampa principal: Comparar exitos y rechazos es util, pero antes conviene ver la traza completa de cada rechazo para identificar el trigger exacto y el contexto efectivo.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 39
+Your Claude application is producing inconsistent outputs for similar inputs, even when using the same model and prompt. You want to debug the issue systematically. What would your debugging approach do?
+A. Retry every request that produces an unexpected output and log the results to identify whether repeated calls converge on a consistent response pattern.
+B. Lower the model's temperature and re-run the inconsistent inputs to determine whether the parameter change reduces output variability across runs.
+C. Assume inconsistent outputs reflect normal LLM non-determinism and document the variability as an accepted characteristic of the application's behavior.
+D. Capture full traces of input, system prompt, user messages, model output, and parameters, then analyze the differences between consistent and inconsistent runs.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: La depuración sistemática requiere trazabilidad completa y comparación entre ejecuciones buenas y problemáticas.
+Por qué B es la trampa principal: Bajar temperature puede reducir variacion, pero es una mitigacion. Para depurar sistematicamente primero se capturan y comparan trazas completas.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 40
+Your Claude application produces good responses for typical inputs but struggles with edge cases. You have several labeled examples of edge-case inputs and the desired response for each. What is the best way to use these examples?
+A. Tell users to avoid submitting the edge-case inputs to the application by adding warnings in the application's user interface.
+B. Embed the examples in a database for the model to find during inference.
+C. Add the labeled edge-case examples to the prompt as few-shot examples so the model can learn the pattern.
+D. Train a custom model on the edge-case examples and deploy that custom model in place of the team's current Claude integration.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Los ejemplos etiquetados son adecuados para few-shot prompting y muestran directamente el patrón esperado.
+Por qué B es la trampa principal: RAG suena sofisticado, pero con varios ejemplos etiquetados concretos la via directa es few-shot; una base vectorial seria complejidad innecesaria.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 41
+You are building a Claude application that needs to maintain a persistent connection to a service that streams real-time updates. The team is unsure what communication pattern to use. Which communication pattern would you use?
+A. Use a single long HTTP request that the server holds open indefinitely, with no standard WebSocket framing on the connection.
+B. Use file-based communication where the service writes new updates to disk and the application polls the file system for changes.
+C. A websocket, because websockets are designed for bidirectional, persistent, real-time communication between the client and the streaming service.
+D. Use repeated short-lived HTTP polling requests, where the application opens a new HTTP connection each time it checks for updates.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: WebSocket mantiene un canal persistente y bidireccional, adecuado para actualizaciones en tiempo real.
+Por qué A es la trampa principal: Un HTTP largo puede mantener una conexion, pero no ofrece de forma estandar la comunicacion bidireccional persistente para la que WebSocket fue disenado.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 42
+Your Claude application has multi-step workflows where each step's output is needed only briefly before the agent moves on. The cumulative tool output is filling the context window with content that is no longer relevant. How would you handle the accumulating tool output?
+A. Apply prompt caching to the accumulated tool outputs so the application does not re-pay for the older content on each subsequent step.
+B. Keep every tool output in the context indefinitely so the agent has the full record of every step it has executed during the workflow.
+C. Apply tool output pruning to remove tool outputs that are no longer needed by later steps in the workflow.
+D. Switch to a smaller Claude model that processes context more efficiently and treat any quality loss as a tradeoff for the cost reduction.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: La poda reduce ruido, coste y uso de ventana de contexto eliminando resultados que ya cumplieron su función.
+Por qué A es la trampa principal: Prompt caching puede ahorrar coste de prefijos repetidos, pero no libera espacio de la ventana de contexto. El problema es acumulacion, no facturacion.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 43
+The product team has described a new Claude feature in business terms: 'agents should help our analysts produce client memos faster.' You need to convert this into actionable technical requirements for the engineering team. What would your first step be?
+A. Assess what similar agent-based features have been built internally or in the industry and use those precedents to scope the technical approach.
+B. Interpret the functional and infrastructure requirements implied by the business goal.
+C. Ask the analysts about the current memo production process to see where they think Claude could be introduced as a prompt-driven drafting step.
+D. Examine what model capabilities and tier options are available and determine which best supports the memo drafting workflow described by the product team.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Antes de diseñar la solución técnica conviene comprender el proceso real, sus cuellos de botella y dónde puede aportar valor Claude.
+Por qué B es la trampa principal: Parece exactamente el siguiente paso tecnico, pero antes hay que entender el proceso actual de los analistas para convertir el objetivo de negocio en requisitos correctos.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 44
+Your team uses Claude Code across multiple repositories. You want the team's rules and general coding standards to apply to all repositories, and other rules to apply only to specific repositories. The team is currently duplicating instructions across every repository's CLAUDE.md file. How would you address this?
+A. Use a CLAUDE.md hierarchy that scopes general standards broadly and project-specific context within each repository's local CLAUDE.md.
+B. Stop using CLAUDE.md altogether and ask each developer to configure Claude Code manually for each project they work on.
+C. Move all instructions to a separate documentation site that developers consult during Claude Code sessions across all repositories.
+D. Use a single repository's CLAUDE.md as the central source of truth and link to it from every other repository's CLAUDE.md file.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: Una jerarquía permite centralizar reglas generales y mantener las particularidades en cada repositorio sin duplicación.
+Por qué D es la trampa principal: Una fuente central enlazada parece evitar duplicacion, pero la jerarquia de CLAUDE.md es el mecanismo nativo para aplicar reglas globales y locales por alcance.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 45
+You are writing a system prompt for a Claude application that needs to produce output in a specific JSON shape. The downstream system will reject any output that does not match the schema. What would your prompt need to do?
+A. Instruct Claude to use whichever output format it considers most appropriate for each request the application handles.
+B. Include explicit constraints describing the required JSON schema and an instruction to produce only output matching that schema.
+C. Omit any reference to the format and rely on a post-processing step in the application to reshape Claude's output.
+D. Instruct Claude to return JSON sometimes and free text other times so the application's output captures both formats.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: El prompt debe especificar claramente el contrato de salida y prohibir contenido fuera de la estructura requerida.
+Por qué C es la trampa principal: El post-procesado puede reparar formato, pero la primera defensa debe ser un contrato explicito en el prompt; de lo contrario se genera variabilidad innecesaria.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 46
+A teammate has asked you to explain why your Claude agent's tools include detailed descriptions in the tool definition, even when the tool name is already descriptive. The teammate suggests removing the descriptions to simplify the tool definitions. How would you respond?
+A. Agree with the teammate because tool names are sufficient for the model to choose the right tool on every request the agent handles.
+B. Suggest replacing the descriptions with example calls embedded in the tool definition, treating example calls as a complete substitute for the prose description.
+C. Explain that the model uses the tool description to decide when to call the tool, and descriptions disambiguate cases where the tool name is not enough.
+D. Suggest moving the descriptions out of the tool definition and into a separate documentation file the team maintains so the tool definitions stay short and the descriptions remain available.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Las descripciones son parte de la señal de selección de herramientas y ayudan a diferenciar casos de uso similares.
+Por qué B es la trampa principal: Los ejemplos ayudan, pero no sustituyen la descripcion semantica que el modelo usa para decidir cuando una herramienta es adecuada.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 47
+Your Claude application makes high-volume API calls during business hours and very few calls overnight. The team is concerned about staying within rate limits during peak hours and wants to understand how the Claude API enforces those limits. How would you proceed?
+A. Examine the peak-hour request patterns in your application logs and smooth traffic by distributing requests more evenly across the business-hours window.
+B. Assess the average payload size of current API calls and consolidate requests where possible to reduce the total number of calls made during peak hours.
+C. Review the API documentation for streaming endpoints and evaluate whether migrating peak-hour calls to streaming reduces exposure to rate limit enforcement.
+D. Identify the rate limits, design the application to stay within them during peak hours, and use exponential backoff when limits are reached.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: Primero se conocen los límites reales; luego se controla el tráfico y se aplican reintentos con backoff ante throttling.
+Por qué A es la trampa principal: Suavizar trafico puede ser util, pero sin conocer primero los limites reales no puedes saber que throughput es seguro ni como reaccionar al throttling.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 48
+Your team is preparing to roll out a configuration change that updates several prompt versions across a Claude application used by multiple downstream systems. The change has been tested in staging, but the team has not assessed how the prompt change will affect each downstream system that depends on the application's output. What would you do before rolling out the change?
+A. Notify downstream system owners that a change is coming and schedule the rollout for the following week, without conducting a formal impact assessment.
+B. Limit the rollout to systems that were explicitly included in staging testing, and defer all other downstream systems until a later release cycle.
+C. Assess the configuration impact on each downstream system before rolling out, and coordinate with downstream system owners as needed.
+D. Document the prompt version changes in the application changelog and proceed with the rollout, treating the staging test results as sufficient evidence of impact across all downstream systems.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Staging no sustituye un análisis de impacto por consumidor. Hay que verificar compatibilidad y coordinar cambios antes del despliegue.
+Por qué D es la trampa principal: Staging genera confianza, pero no prueba automaticamente todos los contratos downstream. Falta el analisis de impacto por consumidor.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 49
+An engineer asks your agent to identify untested code paths in a legacy payment-processing module spanning 45 files. After reading the first 8 source files, the agent becomes noticeably less accurate, forgets previously discussed code patterns, and still has not located all test files or traced critical payment flows. What is the most effective approach to complete the investigation?
+A. Document all current findings in a summary report, clear context completely, and use that report as the sole reference for continuing the investigation.
+B. Clear context with /clear, then selectively re-read only the most critical files discovered so far, writing key findings to a scratchpad that persists between context resets.
+C. Switch to using Grep to search for specific function names instead of reading full files, reducing the content loaded into context for the remaining exploration.
+D. Spawn subagents to investigate specific questions (for example, find all test files for payment processing or trace refund-flow dependencies) while the main agent coordinates findings and preserves high-level understanding.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: delegar líneas de investigación concretas a subagentes evita seguir saturando el contexto principal y permite que el agente coordinador conserve la visión global.
+Por qué B es la trampa principal: limpiar y releer selectivamente sí ayuda con el contexto, pero sigue siendo un enfoque secuencial que puede volver a saturarse y perder conexiones entre líneas de investigación.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 50
+An engineer submits two requests: Request A is to rename the getUserData function to fetchUserProfile everywhere it is used. Request B is to improve error handling throughout the data-processing module by adding try/catch blocks, meaningful error messages, and protection against silent data corruption. For which request does specifying an explicit multi-phase workflow such as analyze -> propose -> implement with review most improve outcome quality?
+A. Request A, the function-rename task.
+B. Both requests benefit equally.
+C. Request B, the error-handling task.
+D. Neither request benefits significantly.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: la mejora de manejo de errores requiere analizar el flujo, proponer una estrategia, implementar y revisar; es una tarea abierta con decisiones de diseño.
+Por qué B es la trampa principal: un rename mecánico no necesita el mismo nivel de fases; decir que ambas se benefician igual ignora la diferencia de complejidad.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 51
+You have configured your Claude agent with three MCP servers: one for Git operations, one for Jira ticket management, and one for documentation search. When a user asks the agent to create a branch for JIRA-123 and add documentation links to the ticket, how does the agent access tools across these servers?
+A. Tools from all configured MCP servers are discovered at connection time and are available simultaneously to the agent.
+B. You must specify which MCP server to use for each turn, and the agent can access only one server's tools at a time.
+C. The agent queries each server sequentially to determine which handles each tool, routing calls based on tool-name prefixes.
+D. The agent automatically selects the most relevant server based on the request and loads only that server's tools.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: Claude puede tener disponibles simultáneamente las tools de todos los servidores MCP configurados y elegir entre ellas según la tarea.
+Por qué D es la trampa principal: suena eficiente cargar solo un servidor relevante, pero MCP no funciona como un selector exclusivo de servidor por petición.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 52
+An engineer asks the agent to understand how a caching layer works before adding a new cache-invalidation trigger. Initial Grep searches show caching logic spread across 15 files, including decorators, middleware, and service classes (about 8,000 lines total). What is the most effective next step for building understanding while managing context constraints?
+A. Use Read to sequentially load all 15 files, building complete understanding across the full caching implementation.
+B. Use Glob to find files matching common caching patterns, prioritize the largest files by reading them first, then check smaller files for gaps.
+C. Use Grep to search for invalidate and expire patterns across all files, then Read only those specific line ranges with minimal surrounding context.
+D. Analyze imports and class hierarchies to identify the base cache class, read that file to understand the interface, then trace specific invalidation implementations.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: empezar por la abstracción/base y seguir jerarquías e imports construye un modelo mental del sistema antes de profundizar en implementaciones concretas.
+Por qué C es la trampa principal: buscar invalidate/expire parece eficiente, pero puede omitir piezas arquitectónicas necesarias para entender por qué y desde dónde se invalida.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 53
+Your codebase exploration tool stores session IDs so engineers can continue investigations across work sessions. An engineer spent an hour yesterday analyzing a legacy authentication module and building context about its architecture and dependencies. Today they want to continue. Only 3 of the 12 files previously read were modified overnight. What approach best balances efficiency and accuracy?
+A. Resume the session without informing the agent about the changed files.
+B. Start a fresh session so the agent works with the current codebase state without stale assumptions.
+C. Resume the session and inform the agent which specific files changed for targeted re-analysis.
+D. Resume the session and immediately have the agent re-read all 12 previously analyzed files.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: conserva el contexto útil acumulado y reanaliza únicamente los tres archivos que cambiaron, equilibrando frescura y eficiencia.
+Por qué D es la trampa principal: volver a leer los 12 archivos garantiza frescura, pero desperdicia contexto y trabajo sin necesidad.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 54
+After integrating a local MCP server that provides code-analysis tools such as analyze_dependencies and dead_code, you notice the agent consistently uses Grep for import/dependency questions even when the MCP tool is more suitable. The MCP tool description is only "Analyzes dependency graph." What is the most effective approach to improve the agent's selection of MCP tools?
+A. Add routing instructions to the system prompt specifying that dependency-related questions should use MCP tools rather than Grep.
+B. Split analyze_dependencies into granular tools such as list_imports, resolve_transitive_deps, and detect_circular_deps so each has a focused purpose less likely to overlap with Grep.
+C. Remove Grep from available tools when the MCP server is connected to eliminate functional overlap.
+D. Expand MCP tool descriptions to detail capabilities and outputs, for example that it builds dependency graphs showing direct imports, transitive dependencies, and cycles.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: el modelo elige tools a partir de sus descripciones; una descripción rica diferencia claramente un análisis de dependencias de una búsqueda textual con Grep.
+Por qué A es la trampa principal: una regla de routing puede forzar el comportamiento, pero es menos robusta y escalable que describir correctamente la capacidad de la tool.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 55
+Your agent has analyzed a complex service module, reading 23 source files and identifying error-handling patterns. Before committing to one approach, the team wants to compare two testing strategies in depth and develop both independently. How should you manage the sessions?
+A. Export the analysis session's key findings to a file, then create two new sessions that reference this file.
+B. Continue in the original session, develop end-to-end tests first, then snapshot tests sequentially.
+C. Resume the analysis session with fork_session enabled, creating a separate branch for each testing strategy.
+D. Start two fresh sessions, having each re-read the relevant source files before beginning.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: fork_session permite que ambas estrategias partan exactamente del mismo contexto y evolucionen de forma independiente.
+Por qué A es la trampa principal: exportar un resumen conserva parte del conocimiento, pero pierde detalles y relaciones del contexto original.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 56
+An engineer used Claude Code yesterday to investigate authentication flows in a legacy monolith, building significant context over a 2-hour session. Today they want to continue that specific investigation, but they have worked on three other codebases since then and know the session was named auth-deep-dive. How should they resume?
+A. Use --session-id with the UUID from yesterday's session transcript file.
+B. Start fresh and re-read the same files.
+C. Use --resume auth-deep-dive to load that specific session by name.
+D. Use --continue to pick up where the most recent conversation left off.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: --resume con el nombre de la sesión permite recuperar exactamente auth-deep-dive aunque haya sesiones más recientes.
+Por qué D es la trampa principal: --continue es cómodo, pero retomaría la conversación más reciente, no necesariamente la investigación deseada.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 57
+An engineer used the agent yesterday to analyze a legacy authentication module and identify two distinct refactoring approaches: extracting a microservice versus refactoring in place. Today they want to explore both approaches in depth, with the agent proposing specific code changes for each, before deciding which to implement. What is the most effective way to structure this exploration?
+A. Use fork_session to create two branches from yesterday's analysis, exploring one approach in each fork.
+B. Resume yesterday's session and explore both approaches sequentially within the same conversation thread.
+C. Resume yesterday's session to explore the first approach, then start a new session for the second, manually recreating the original context.
+D. Start two fresh sessions, manually providing a summary of yesterday's analysis findings to establish context.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: cada fork conserva el análisis previo y permite explorar un refactor distinto sin contaminar la otra alternativa.
+Por qué B es la trampa principal: mantener ambos enfoques en el mismo hilo hace que decisiones y supuestos del primero condicionen al segundo.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 58
+A developer asks the agent to investigate why a specific API endpoint intermittently returns 500 errors. The codebase has 200+ files and the developer does not know which components are involved. The agent must trace the error through routing, middleware, business logic, and database layers. What task-decomposition approach would be most effective?
+A. Define a fixed sequence of investigation steps upfront—grep for error patterns, read error handlers, check database queries, then examine middleware—executing every step regardless of intermediate findings.
+B. Have the agent first create a comprehensive plan mapping all code paths through the endpoint before beginning any file exploration or code reading.
+C. Have the agent dynamically generate investigation subtasks based on what it discovers at each step, adapting its exploration plan as new information about the error path emerges.
+D. Run parallel worker agents that simultaneously investigate all four layers, then synthesize their findings to identify where the error originates.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: en una investigación cuyo camino se desconoce al inicio, cada hallazgo debe determinar las siguientes subtareas y prioridades.
+Por qué D es la trampa principal: paralelizar todas las capas parece rápido, pero puede gastar esfuerzo en componentes que finalmente no participan en el fallo.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 59
+Your code-review assistant must analyze pull requests and provide feedback on three aspects: code-style consistency, potential security issues, and documentation completeness. Each aspect requires reading files, running analysis/tests, and generating a report section. The review process follows the same three-step workflow for every PR. Which task-decomposition pattern is most appropriate?
+A. Single comprehensive prompt—include all instructions in one prompt and let the model handle all three aspects simultaneously.
+B. Routing—classify each PR by type (feature, bugfix, refactor) first, then route to different review prompts optimized for that category.
+C. Prompt chaining—break the review into sequential steps where each aspect is analyzed separately, with outputs combined in a final synthesis step.
+D. Orchestrator-workers—have a central LLM analyze each PR to dynamically determine which checks are needed, then delegate to specialized worker LLMs for each identified subtask.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: el workflow es fijo y repetible: cada dimensión se analiza por separado y luego se sintetiza, lo que encaja con prompt chaining.
+Por qué D es la trampa principal: orchestrator-workers es útil cuando las subtareas deben decidirse dinámicamente; aquí ya se conocen de antemano.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 60
+Your agent has spent substantial time exploring a game engine subsystem, especially rendering internals. You now need a focused investigation of the physics side while preserving the rendering understanding already accumulated in the main conversation. What is the most effective approach?
+A. Use /clear to reset context completely, then start fresh with physics exploration using file paths from the project's CLAUDE.md.
+B. Summarize key rendering findings, then spawn a subagent for physics exploration with that summary in its initial context.
+C. Continue in the current context with more targeted prompts referencing the specific classes by name.
+D. Spawn a subagent to explore physics independently, then manually synthesize its findings with the rendering knowledge accumulated in the main conversation.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: el subagente puede explorar física con contexto limpio mientras el hilo principal conserva el conocimiento profundo de rendering para la síntesis final.
+Por qué B es la trampa principal: pasar al subagente un resumen del rendering puede sesgar una exploración que conviene mantener independiente.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 61
+An engineer asks your agent to add comprehensive tests to a legacy codebase with 200 files and minimal existing test coverage. The engineer has not specified which modules to prioritize. How should the agent decompose this open-ended task?
+A. Start writing tests for the first module alphabetically, using test failures and imports to discover related files organically.
+B. Use Glob and Grep to map codebase structure, identify heavily coupled modules, create a prioritized plan for high-impact areas, and revise it as dependencies are discovered.
+C. Create a fixed testing schedule upfront based on directory structure, allocating equal effort to each top-level directory regardless of complexity or business importance.
+D. Systematically read all 200 files to create a complete function inventory before writing any tests, ensuring the plan accounts for every function.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: una tarea abierta sobre 200 archivos necesita primero mapear estructura, acoplamiento e impacto para priorizar y adaptar el plan según se descubran dependencias.
+Por qué D es la trampa principal: un inventario exhaustivo parece riguroso, pero leer todo antes de actuar consume contexto y tiempo sin aportar una priorización temprana.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 62
+An engineer asks the agent to find all callers of a function before removing it. The function is defined in a core library but is also exposed through wrapper modules that rename it for domain-specific use (for example calculateTax becomes computeOrderTax). What exploration strategy will most reliably identify all callers?
+A. Use Grep to search for the function's original name across the codebase.
+B. Use Grep to find all files that import from the library or wrapper modules, then read each file to check whether it uses the function.
+C. Read the library and wrapper modules to identify all exposed names for the function, then Grep for each name across the codebase.
+D. Search for the function name in project documentation to understand intended usage patterns and navigate to documented integration points.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: los wrappers pueden exponer la misma función con aliases distintos; primero hay que descubrir todos esos nombres y luego buscarlos.
+Por qué B es la trampa principal: revisar imports ayuda, pero es más indirecto y puede omitir usos si no se identifican primero todos los nombres expuestos.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 63
+An engineer's exploration subagent spent 30 minutes analyzing a legacy payment system, read 47 files, and documented data flows. The session was interrupted when the engineer's connection dropped. While away, a teammate merged a PR that renamed exactly two functions. The engineer wants to continue the same exploration. What is the most effective approach?
+A. Resume the subagent from its previous transcript without mentioning the changes—the architecture understanding remains valid.
+B. Launch a fresh subagent and include the prior transcript in the initial prompt for context.
+C. Launch a fresh subagent with a summary of prior findings.
+D. Resume the subagent from its previous transcript and inform it about the renamed functions.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: conserva los 30 minutos de análisis y solo actualiza el dato que cambió: los dos renames.
+Por qué B es la trampa principal: una sesión nueva con el transcript puede recuperar contexto, pero reintroduce mucho contenido y pierde continuidad innecesariamente.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 64
+Your team has connected a custom MCP server that provides DevOps workflow templates. The server exposes several MCP prompts, such as deploy_checklist and incident_response, in addition to tools. How do these MCP prompts become accessible within Claude Code?
+A. They are surfaced as @-mentionable resources alongside files, fetched and attached to your message when referenced.
+B. They are automatically prepended to every conversation as additional system-level context, influencing Claude's behavior throughout the session.
+C. They appear as slash commands (for example /mcp__servername__deploy_checklist) that you can invoke, with arguments passed after the command name.
+D. They are added to Claude Code's tool registry alongside the server's tools and invoked automatically by the model when relevant.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: los prompts MCP se exponen como comandos slash invocables y pueden recibir argumentos después del nombre.
+Por qué D es la trampa principal: las tools MCP sí entran en el registro de herramientas, pero los prompts MCP no se invocan automáticamente como tools.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 65
+You asked Claude to write a data-migration script, but its initial output does not correctly handle records with null values in required fields. What is the most effective way to iterate toward a working solution?
+A. Manually edit the generated code to fix null handling, then continue working with Claude on other parts.
+B. Describe the null-value problem in detail and ask Claude to regenerate the entire script with improved edge-case handling.
+C. Provide a test case with example input containing null values and the expected output, then ask Claude to fix it.
+D. Add "think harder about edge cases" to the prompt and request a complete rewrite of the migration logic.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: un caso de prueba con input y output esperado convierte el fallo en feedback objetivo y verificable para la siguiente iteración.
+Por qué B es la trampa principal: regenerar todo el script puede funcionar, pero es menos preciso y puede introducir regresiones en partes que ya estaban correctas.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 66
+Your team wants Claude to follow a detailed code-review checklist whenever reviewing pull requests. The team also uses Claude extensively for unrelated work such as writing features, debugging production issues, and generating documentation. Currently, developers paste the checklist at the start of each review session. Which approach best addresses this workflow need?
+A. Create a dedicated review subagent with the checklist embedded in its configuration.
+B. Add the checklist to the project's CLAUDE.md file under a Code Review section.
+C. Configure plan mode as the default for code-review sessions.
+D. Create a /review slash command containing the checklist, invoked when starting reviews.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: un slash command reutilizable aplica el checklist exactamente cuando empieza un review sin contaminar el resto de tareas del proyecto.
+Por qué B es la trampa principal: CLAUDE.md haría que instrucciones de code review estén presentes también durante features, debugging y otras tareas no relacionadas.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 67
+You are tasked with adding real-time updates to an application. This could be implemented using WebSockets, Server-Sent Events, or polling, each with different complexity, browser support, and infrastructure requirements. What is the most effective way to begin this task?
+A. Use direct execution to implement polling first, then evaluate whether to upgrade to WebSockets later.
+B. Enter plan mode to explore the architecture, evaluate trade-offs, and present options for team approval before implementing.
+C. Start direct execution with WebSockets, then refactor if infrastructure issues arise.
+D. Use direct execution with a prompt asking Claude to analyze all approaches and implement the one it determines is best.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: hay varias opciones válidas con tradeoffs importantes; plan mode permite analizar arquitectura y restricciones antes de comprometerse con una implementación.
+Por qué D es la trampa principal: parece combinar análisis e implementación, pero deja que Claude elija e implemente antes de una revisión explícita del equipo.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 68
+Your team has three requirements for Claude Code behavior in the project: Claude must never modify files in db/migrations; Claude should prefer the project's logging convention instead of console.log; and all TypeScript files must be auto-formatted with Prettier after every edit. All three are currently written as instructions in the root CLAUDE.md, but Claude has edited a migration file during refactoring. How should these requirements be structured across Claude Code configuration mechanisms?
+A. Configure hooks for all three: a PreToolUse hook blocks edits targeting db/migrations, a PreToolUse hook adds logging-convention context before edits, and a PostToolUse hook runs Prettier after TypeScript edits.
+B. Move all three requirements into .claude/rules/ as path-scoped rules: one forbids editing migrations and another contains logging/formatting instructions.
+C. Add Edit(/db/migrations/**) to permissions.deny in project settings, keep the logging preference in CLAUDE.md, and add a PostToolUse hook on Edit that runs Prettier on changed TypeScript files.
+D. Rewrite all three requirements in CLAUDE.md using stronger directive language and add few-shot examples showing Claude refusing migration edits and running Prettier.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: cada requisito usa el mecanismo adecuado: permissions.deny para una prohibición, CLAUDE.md para una preferencia y PostToolUse para una acción automática.
+Por qué A es la trampa principal: los hooks pueden imponer comportamiento, pero usar hooks para todo añade complejidad y no aprovecha el mecanismo nativo de permisos para la prohibición absoluta.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 69
+A security audit requires updating your authentication library from v2 to v3. The migration guide documents breaking changes: authenticate now returns a Promise instead of accepting a callback, the User type has restructured fields, and three deprecated methods were removed. Grep shows the library is imported in 45 files across several modules. What is the most effective approach?
+A. Update the dependency version, run the test suite, and use Claude Code to fix each failure as it appears.
+B. Create a custom slash command encapsulating the migration transformations, then execute it against each file without prior codebase exploration.
+C. Paste the migration guide's breaking changes into your prompt and use direct execution to update all usages across the 45 files.
+D. Enter plan mode to explore library usage across modules, map affected code paths, then create a migration strategy before implementing.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: una migración con 45 archivos y cambios semánticos requiere primero mapear usos y dependencias antes de tocar el código.
+Por qué A es la trampa principal: tests + arreglar fallos parece práctico, pero es reactivo y puede dejar cambios semánticos no cubiertos por la suite actual.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 70
+Your team has a repeatable, step-by-step workflow for migrating React components to Vue. You want every developer to be able to invoke it by typing /migrate-component, and the workflow should stay in sync as the team iterates on it. Where should you place the skill file?
+A. In the project's .claude/settings.json using a skillOverrides entry to register and define the workflow.
+B. In .claude/skills/migrate-component/SKILL.md at the project root, committed to version control.
+C. In ~/.claude/skills/migrate-component/SKILL.md on each developer's machine.
+D. As a detailed instruction block in the project's root CLAUDE.md file.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: un Skill compartido debe vivir dentro del proyecto y versionarse para que todo el equipo reciba la misma versión del workflow.
+Por qué C es la trampa principal: ~/.claude/skills funciona localmente, pero cada desarrollador podría quedar con una versión distinta.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 71
+You are implementing a new payment-processing module that must follow your project's established patterns for database transactions, error handling, and audit logging. You have identified three existing modules that exemplify those patterns—db_utils.py, error_handlers.py, and audit_logger.py. This is a one-off integration task, and the patterns are documented in your team wiki, so you do not need additional project-level documentation. What is the most effective approach?
+A. Use @ references to include the three modules directly in your prompt, giving Claude concrete code examples of the patterns to follow.
+B. Add documentation of each pattern to CLAUDE.md, establishing them as project conventions Claude will apply automatically.
+C. Describe the patterns from the three modules in natural language in your prompt, explaining the transaction, error, and logging conventions.
+D. Ask Claude to explore your codebase to find and understand the transaction, error-handling, and logging patterns before generating the new module.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: ya conoces los tres archivos ejemplares; referenciarlos directamente da a Claude evidencia concreta sin necesidad de exploración adicional.
+Por qué D es la trampa principal: explorar el codebase sería razonable si no supieras dónde están los patrones, pero aquí ya están identificados.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 72
+You are configuring MCP servers in Claude Code. One server should be shared with the whole project team, while another experimental server is only for your own testing in this project. Which configuration approach correctly applies MCP server scopes?
+A. Add both servers with user scope so they are available in every project for the current user.
+B. Add both servers with project scope so the full team receives both configurations.
+C. Add the shared server with --scope project and the personal experimental server with --scope local.
+D. Add both servers to the project-level .mcp.json file and rely on tool permissions to keep the experimental server private.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: project comparte la configuración con el equipo, mientras local mantiene el servidor experimental solo en tu entorno para ese proyecto.
+Por qué D es la trampa principal: poner ambos en configuración de proyecto los haría visibles al equipo; los permisos no sustituyen el scope correcto de configuración.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 73
+You are implementing a caching layer for API responses to speed up the /products endpoint. You have a rough idea—Redis with a 5-minute TTL—but you are new to production caching and are not sure what other considerations a robust implementation requires. What is the most effective way to start your iterative workflow?
+A. Use plan mode to analyze the current /products endpoint implementation, then provide your caching requirements once Claude explains how the existing code is structured.
+B. Ask Claude to interview you about the caching requirements before implementing, surfacing considerations like invalidation strategies, cache layers, consistency guarantees, and failure modes.
+C. Start with a minimal request: "Add Redis caching to /products with 5-minute TTL." Add features and fix issues through follow-up prompts as problems surface during testing.
+D. Write a specification with your known requirements and TBD markers for uncertain areas, having Claude propose solutions for each TBD as it implements.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: cuando faltan requisitos de dominio, una entrevista previa descubre decisiones que el implementador quizá ni sabe que debe especificar, como invalidación o fallos de Redis.
+Por qué D es la trampa principal: los TBD son útiles, pero resolverlos durante la implementación puede hacer que decisiones críticas aparezcan demasiado tarde.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 74
+Your infrastructure-as-code repository includes Terraform modules, Kubernetes manifests, and CI/CD pipeline scripts. Each requires different conventions, but your single root CLAUDE.md has grown to about 500 lines. When developers work on Kubernetes files, Terraform-specific rules load into context unnecessarily. What is the best approach to reorganize so only relevant guidance loads when editing specific file types?
+A. Create files in .claude/rules/ with YAML frontmatter path-scoping (for example paths: [terraform/**/*.tf]), loading rules only when editing matching files.
+B. Split content into subdirectory CLAUDE.md files such as terraform/CLAUDE.md and kubernetes/CLAUDE.md so Claude loads directory-specific guidance.
+C. Keep the root CLAUDE.md and use @path/to/import syntax to modularly include tool-specific guidance files from separate documents.
+D. Restructure the root CLAUDE.md into clearly labeled sections with headers, improving organization and readability.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: .claude/rules con path-scoping carga instrucciones solo para las rutas que coinciden, reduciendo contexto irrelevante.
+Por qué B es la trampa principal: CLAUDE.md por subdirectorios también aporta alcance, pero no es tan preciso para reglas basadas en tipos/patrones de archivo dentro de la misma estructura.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 75
+Your team's CLAUDE.md includes a rule to use 4-space indentation and always run Prettier formatting. Despite this, code reviews show that roughly 30% of files Claude generates use inconsistent formatting. Stronger prompt wording reduces violations but does not eliminate them. What is the most effective way to ensure all generated code is consistently formatted?
+A. Extract the formatting rules into a dedicated skill that Claude loads automatically when generating code, with more detailed examples of correct formatting.
+B. Split the formatting rules into path-scoped .claude/rules/ files that load when Claude works on matching file types.
+C. Configure a PostToolUse hook with an Edit/Write matcher that automatically runs Prettier on each file Claude modifies.
+D. Add a Stop hook with a prompt-based check that evaluates whether generated code follows formatting standards and prompts Claude to fix violations.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Prettier ejecutado automáticamente después de Edit/Write es un control determinista que elimina la variabilidad del modelo.
+Por qué B es la trampa principal: las reglas por ruta mejoran la relevancia del contexto, pero siguen dependiendo de que Claude aplique correctamente la instrucción de formato.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 76
+You are implementing a complex graph-traversal algorithm with specific performance requirements and edge cases such as disconnected nodes, cycles, and weighted edges. You want to structure your workflow for efficient iterative refinement with Claude. What approach will most effectively enable progressive improvement across multiple iterations?
+A. Have Claude extensively research the algorithm and create a detailed implementation plan using extended thinking, then implement the complete solution based on that plan.
+B. Provide Claude with a reference implementation from documentation, then ask it to rewrite the code to match your codebase style and add required edge-case handling, comparing outputs against the reference.
+C. Write a test suite covering expected behavior, edge cases, and performance requirements before implementation. Ask Claude to write code that passes the tests, then iterate by sharing test failures with each refinement request.
+D. Provide Claude with a detailed natural-language specification of the algorithm, including all requirements and edge cases. Review each output manually and provide descriptive feedback on what behavior needs to change.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: una suite de tests proporciona criterios objetivos para comportamiento, edge cases y rendimiento y permite iterar usando fallos concretos.
+Por qué A es la trampa principal: un plan detallado puede ser bueno, pero no ofrece el mismo ciclo verificable de mejora progresiva que los tests.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 77
+You asked Claude Code to build a PDF report-generation feature. The initial implementation queries the database correctly, but the output has formatting issues: columns are too narrow and truncate content, dates render without proper formatting, and page-break handling is incorrect. These issues interact—changing column widths affects how dates render, and page breaks depend on content height. What is the most effective approach for iterating toward a working solution?
+A. Show Claude an example of a correctly formatted report and ask it to match that output rather than listing the specific technical issues.
+B. Address the column-width issue first with specific measurements, verify it works, then fix date formatting within the corrected columns, then adjust page breaks—testing after each change.
+C. Provide all three issues in a single detailed message with exact specifications for each, allowing Claude to address them together in one update.
+D. Start fresh with a detailed prompt specifying all formatting requirements upfront.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: los tres problemas están acoplados: cambiar los anchos de columna afecta cómo se renderizan las fechas y también los saltos de página. La guía oficial recomienda describir juntos los problemas que interactúan, con especificaciones concretas, para que Claude los resuelva de forma coordinada.
+Por qué B es la trampa principal: corregir una variable por vez y probar suena muy seguro, pero esa estrategia encaja mejor cuando los problemas son independientes. Aquí las correcciones se afectan entre sí, por lo que separarlas puede producir retrabajo y decisiones basadas en un estado intermedio que volverá a cambiar.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 78
+You need to add a date-validation check ensuring event dates are in the future. This requires adding a conditional statement to one existing function in a single file. What is the most appropriate approach?
+A. Start with extended thinking mode enabled to ensure thorough reasoning about the validation logic.
+B. Use direct execution to make the change.
+C. Enter plan mode first to create a detailed implementation strategy before making the change.
+D. Enter plan mode to analyze how the validation might impact other parts of the reservation flow.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: el cambio es pequeño, localizado y de bajo riesgo: una condición en una función de un archivo.
+Por qué D es la trampa principal: analizar impactos siempre suena prudente, pero aquí plan mode añade sobrecarga desproporcionada para una modificación trivial.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 79
+Monitoring shows 12% of extractions fail Pydantic validation with specific errors such as "expected float for quantity, got 2 to 3." Retrying these requests without modification produces identical failures. What is the most effective approach to recover from these validation failures?
+A. Send a follow-up request including the validation error, asking the model to correct its output.
+B. Pre-process source documents to standardize problematic formats before sending them for extraction.
+C. Set temperature to 0 to eliminate output variability and ensure consistent formatting.
+D. Implement a secondary pipeline using a larger model tier to reprocess documents that fail validation.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: el error de validación aporta feedback específico sobre qué campo y formato deben corregirse; un segundo turno dirigido puede reparar la salida sin rehacer todo el proceso.
+Por qué D es la trampa principal: un modelo más grande podría rendir mejor, pero aumenta coste y no usa directamente la señal diagnóstica que ya ofrece Pydantic.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 80
+Your extraction system implements automatic retries when validation fails. On each retry, the specific validation error is appended to the prompt. This retry-with-error-feedback approach resolves most failures within 2-3 attempts. For which failure pattern would additional retries be least effective?
+A. The model extracts dates as ISO 8601 datetime strings when the schema requires only the date portion (YYYY-MM-DD).
+B. The model extracts keywords as a nested object organized by category when the schema requires a flat array of strings.
+C. The model extracts citation counts as locale-formatted strings such as "1,234" when the schema requires integers.
+D. The model extracts "et al." for co-authors when the full author list exists only in an external document not present in the input.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: ningún número de retries puede recuperar una lista de autores que no está presente en el input disponible.
+Por qué A es la trampa principal: el formato de fecha parece un problema serio, pero sí puede corregirse fácilmente cuando el error de validación indica exactamente el formato esperado.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 81
+Your system has been running for three weeks and human reviewers have corrected 847 extractions. Analysis reveals a recurring pattern: when recipes use informal measurements like "a handful" or "a splash," the model either invents specific amounts or leaves fields empty. This accounts for 23% of all corrections. How should you use this feedback to improve extraction accuracy?
+A. Implement a post-processing layer that uses pattern matching to detect informal measurement phrases in source text and automatically populate values when extraction is empty.
+B. Fine-tune the model on the 847 corrected extractions.
+C. Add few-shot examples to your prompt demonstrating correct handling of informal measurements—extracting them verbatim rather than converting or omitting them.
+D. Update your JSON schema to add a measurement_type enum field such as precise/informal.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: los few-shot examples enseñan explícitamente que medidas como 'a handful' deben conservarse literalmente en vez de inventarse o descartarse.
+Por qué D es la trampa principal: clasificar la medida como informal añade metadata, pero no enseña por sí solo qué valor textual debe extraerse.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 82
+Your extraction pipeline validates outputs against a JSON schema, but you need to implement human review given limited reviewer capacity (about 5% of total extraction volume). What is the most effective basis for selecting which extractions to route for human review?
+A. Route extractions for review only when downstream systems report data-quality issues or processing failures.
+B. Randomly sample 5% of extractions for review.
+C. Route extractions where the model indicates low confidence or where source documents contain ambiguous or contradictory information.
+D. Route extractions containing specific high-priority entity types such as financial figures or dates for human review, regardless of extraction confidence.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: La correcta es C porque, con capacidad humana limitada, conviene concentrar la revisión en casos con mayor probabilidad de error: baja confianza, ambigüedad o contradicciones.
+Por qué D es la trampa principal: priorizar datos importantes puede parecer más seguro, pero enviaría también muchos casos muy confiables y desperdiciaría el 5% disponible.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 83
+Your system has been operating with 100% human review for three months. Analysis shows that extractions with model confidence >=90% have 97% accuracy overall. To reduce reviewer workload, you plan to automate high-confidence extractions. Before deploying, what validation step is most critical?
+A. Analyze accuracy by document type and field to verify high-confidence extractions perform consistently across all segments, not just in aggregate.
+B. Run a two-week pilot routing 25% of high-confidence extractions directly to downstream systems and monitor error reports.
+C. Compare accuracy at different confidence thresholds (85%, 90%, 95%) to find the optimal cutoff that maximizes automation while minimizing errors.
+D. Verify that 97% accuracy meets requirements for all downstream systems that consume the extracted data.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: un 97% agregado puede esconder segmentos con rendimiento mucho peor; antes de automatizar hay que comprobar calibración por tipo de documento y campo.
+Por qué C es la trampa principal: comparar thresholds ayuda a optimizar automatización, pero primero debes saber si la confianza es fiable en todos los segmentos relevantes.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 84
+Your extraction system exposes three tools: extract_fields, whose schema-validated JSON output is written to your database, plus lookup_vendor and flag_for_review. Every submitted document must produce an extract_fields record. In testing, when an operator asks "extract this invoice and check whether the vendor already exists," Claude sometimes calls only lookup_vendor and never extract_fields, so no record is written. Which approach guarantees an extract_fields call for every submitted document while still allowing Claude to handle the rest of the request?
+A. Set tool_choice to auto and reorder tool definitions so extract_fields appears first, since Claude prioritizes earlier-listed tools.
+B. Set tool_choice to {type: tool, name: extract_fields} on the first request after submission, then return tool_choice to auto on subsequent turns so Claude can address the rest of the request.
+C. Set tool_choice to {type: tool, name: extract_fields} for every API call in the pipeline, ensuring Claude always extracts fields before addressing the rest of the operator's request.
+D. Set tool_choice to any so Claude must use a tool, combined with system-prompt instructions prioritizing extract_fields.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: forzar extract_fields en la primera llamada garantiza el registro obligatorio y volver luego a auto permite a Claude usar lookup_vendor o flag_for_review según sea necesario.
+Por qué D es la trampa principal: tool_choice='any' obliga a usar alguna herramienta, pero no garantiza que sea extract_fields.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 85
+Your system must extract event details from calendar invitations and output JSON that strictly conforms to a schema with fields for title, date, time, location, and attendees. Downstream systems reject malformed or non-conformant JSON. What approach provides the most reliable schema compliance?
+A. Use structured outputs: define the JSON schema in output_config.format so responses match it.
+B. Include detailed JSON formatting instructions and the target schema in your prompt, then parse Claude's text response as JSON.
+C. Append instructions like "Output only valid JSON matching the schema exactly" and implement retry logic to re-prompt when JSON parsing fails.
+D. Instruct Claude in the system prompt to respond only with valid JSON matching the schema, and wrap it in a json code fence for extraction.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: Structured Outputs aplica el contrato de schema directamente en la generación, ofreciendo mucha más fiabilidad que pedir JSON mediante texto libre.
+Por qué C es la trampa principal: instrucciones estrictas más retries pueden reducir fallos, pero siguen siendo probabilísticas y requieren reparación posterior.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 86
+The system routes documents with extraction confidence below 85% to human review. A quarterly audit reveals that 12% of high-confidence extractions (>=85%) also contain plausible-but-incorrect values. Error sources vary: comparison tables with competing specs, appendices referencing product variants, and ambiguous phrasing the model misinterprets. You need a sustainable strategy to catch these high-confidence errors and measure whether improvements reduce the error rate over time. What approach is most effective?
+A. Lower the confidence threshold from 85% to 70%, routing a larger volume of extractions to human review.
+B. Add a verification pass that re-extracts from each high-confidence document, flagging cases where the two extraction attempts produce different results.
+C. Implement stratified random sampling, reviewing a fixed percentage of high-confidence extractions weekly, enabling error-rate measurement and novel pattern detection.
+D. Implement heuristic rules that flag documents containing comparison tables or appendices for review regardless of confidence score.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: el muestreo estratificado de alta confianza permite estimar una tasa de error real a lo largo del tiempo y descubrir patrones nuevos que las heurísticas conocidas no capturan.
+Por qué B es la trampa principal: una segunda extracción puede detectar desacuerdos, pero dos intentos pueden coincidir en el mismo error y no produce por sí sola una medición imparcial del error real.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 87
+Testing reveals that when source documents are missing certain specifications, the model fabricates plausible-sounding values to satisfy required schema fields. For example, a document mentioning only dimensions receives a fabricated weight value. What schema-design change most effectively addresses this hallucination behavior?
+A. Implement semantic validation that verifies each extracted value appears in or can be inferred from the source document text.
+B. Add a confidence field alongside each specification where the model self-reports certainty, then filter out low-confidence extractions.
+C. Change fields that may not exist in source documents from required to optional, allowing the model to omit them.
+D. Add explicit prompt instructions stating "only extract information explicitly stated in the document; use placeholder text for missing values."
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: si un dato puede no existir, obligarlo como required presiona al modelo a completar el campo; hacerlo opcional permite representar honestamente la ausencia.
+Por qué A es la trampa principal: la validación semántica puede detectar alucinaciones después de generarlas, pero no elimina la presión estructural que las provoca.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 88
+The system needs to extract candidate information (name, contact details, skills, work experience, education) from uploaded resumes. The extracted data must strictly conform to a predefined JSON schema, because missing required fields or incorrect data types cause downstream validation failures. What is the most reliable approach to ensure Claude's output consistently matches the schema?
+A. Parse Claude's text response with regex patterns to extract JSON objects, using retry logic for malformed responses.
+B. Make two separate API calls—first extracting information as text, then asking Claude to format that text as JSON.
+C. Use structured outputs: define the JSON schema in output_config.format so responses are guaranteed to match it.
+D. Include detailed JSON-formatting instructions and a template example in the system prompt, asking Claude to output only valid JSON.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: Structured Outputs fuerza la forma y los tipos definidos por el JSON schema, reduciendo fallos de validación downstream.
+Por qué D es la trampa principal: un prompt con plantilla ayuda mucho, pero sigue dependiendo del cumplimiento probabilístico del modelo y no ofrece la misma garantía estructural.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 89
+Your system extracts event metadata such as date, location, organizer, and attendee_count from news articles using a JSON schema with all nullable fields. During evaluation, the model frequently generates plausible but incorrect values for fields not mentioned in the article—for example, outputting 500 for attendee_count when the source contains no attendance information. What is the most effective way to reduce these false extractions?
+A. Add a post-processing step using a second LLM call to verify each extracted value exists in the source document.
+B. Make all schema fields required (non-nullable) with strict validation rules to ensure the model only outputs verifiable data.
+C. Add prompt instructions to return null for any field where information is not directly stated in the source.
+D. Upgrade to a more capable model tier with improved instruction-following to reduce hallucination tendencies.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: el schema ya permite null: la instrucción adecuada es representar como null cualquier dato no explícito, en vez de inventar un valor plausible.
+Por qué A es la trampa principal: una segunda llamada de verificación puede funcionar, pero duplica coste y complejidad para un comportamiento que primero debe especificarse correctamente en la extracción.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 90
+Your extraction pipeline processes invoices and extracts line items, subtotals, tax amounts, and grand totals. During evaluation, you discover that in 18% of extractions, the sum of extracted line-item amounts does not match the extracted grand total—sometimes due to OCR errors, sometimes due to model mistakes. Downstream accounting systems reject records with mismatched totals. What is the most effective approach to improve extraction reliability?
+A. Extract line items and totals independently, then use a separate validation model to reconcile discrepancies by determining which extracted values are most likely correct.
+B. Add a calculated_total field where the model sums extracted line items alongside a stated_total field. Flag records for human review when values differ.
+C. Implement post-processing that automatically adjusts line-item amounts proportionally when their sum does not match the stated total.
+D. Add few-shot examples demonstrating invoices where extracted line items sum correctly to the stated total, encouraging the model to produce mathematically consistent extractions.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: separar stated_total de calculated_total conserva lo que dice la factura y añade una comprobación matemática; la discrepancia puede enviarse a revisión sin inventar cuál valor es correcto.
+Por qué A es la trampa principal: un segundo modelo puede intentar reconciliar el conflicto, pero también puede equivocarse y convertir una inconsistencia detectable en una corrección no verificable.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 91
+Your schema includes a skills string[] field. Production monitoring reveals three consistency issues: compound phrases such as "Python and SQL" are sometimes kept as one entry and sometimes split; implied but unstated skills occasionally appear in extractions; and similar documents produce wildly different array lengths. Your prompt currently says only "Extract all skills mentioned." What is the most effective improvement?
+A. Enrich the schema to an array of objects containing skill, confidence, and source_quote to capture extraction metadata.
+B. Add constraints such as "Extract 10-20 skills maximum, one skill per entry, only explicitly named skills."
+C. Add few-shot examples demonstrating compound-phrase handling, explicit-mention criteria, and appropriate entry granularity.
+D. Add post-extraction normalization that maps skills to a canonical taxonomy and deduplicates similar entries.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: los few-shot examples pueden enseñar simultáneamente cómo separar frases compuestas, evitar skills implícitas y mantener una granularidad consistente.
+Por qué B es la trampa principal: limitar a 10-20 entradas parece estabilizar el tamaño, pero puede forzar omisiones o relleno artificial cuando el documento legítimamente contiene más o menos skills.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 92
+Your extraction pipeline processes contracts that frequently include amendments. When a contract contains both original terms and later amendments—for example, original payment terms of 30 days and Amendment 1 changing this to 45 days—the model inconsistently extracts one value or the other with no indication of which applies. What is the most effective approach to improve extraction accuracy for documents with amendments?
+A. Redesign the schema so amended fields capture multiple values, each with source location and effective date.
+B. Preprocess documents with a classifier that identifies and removes superseded sections before the main extraction step.
+C. Implement post-extraction validation using pattern matching to detect amendments and flag those extractions for manual review.
+D. Add prompt instructions to always extract the most recent amendment value and ignore superseded original terms.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: conservar cada valor junto con su fuente y fecha efectiva modela explícitamente la temporalidad de los amendments y mantiene trazabilidad.
+Por qué D es la trampa principal: 'usar siempre el último amendment' simplifica demasiado: determinar cuál es efectivo puede depender de fechas, alcance y cláusulas, y además se pierde el historial.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 93
+Your extraction pipeline processes restaurant menus and must output structured JSON with fields for item names, descriptions, prices, and dietary tags. Some menus use inconsistent formatting—prices as "$12" versus "12.00", dietary information as icons versus text. What is the most reliable approach?
+A. Use separate extraction calls for each field to ensure consistent handling of each type.
+B. Extract data as-is and normalize formats in post-processing code after Claude returns.
+C. Request multiple extraction attempts per document and select the most common format.
+D. Define a strict output schema and include format-normalization rules in your prompt.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: un schema estricto fija la estructura mientras las reglas de normalización especifican cómo convertir variaciones como '$12' y '12.00' o iconos dietarios a una representación común.
+Por qué B es la trampa principal: normalizar en post-procesamiento puede ser válido, pero deja al extractor producir representaciones heterogéneas y traslada más lógica a una segunda capa.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 94
+During a billing-dispute resolution, your agent successfully retrieves customer info via get_customer and order details via lookup_order, but process_refund returns a timeout error. The agent has enough information to explain the charges and verify refund eligibility, but cannot actually process the refund due to the backend failure. What approach best balances first-contact resolution with appropriate error handling?
+A. Explain the billing, confirm refund eligibility, acknowledge the system issue preventing immediate processing, and offer escalation or retry later.
+B. Implement automatic retries with exponential backoff for process_refund, keeping the conversation open until the refund is successfully processed.
+C. Escalate immediately to a human agent since the refund action cannot be completed.
+D. Confirm the refund will be processed and close the conversation, since the system has all necessary information to complete it automatically.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: el agente todavía puede resolver la parte informativa en el primer contacto y debe ser transparente sobre la acción que el backend no pudo ejecutar, ofreciendo un siguiente paso seguro.
+Por qué C es la trampa principal: escalar inmediatamente evita riesgo, pero desperdicia toda la resolución que el agente sí puede proporcionar antes del handoff.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 95
+Anthropic's tool-use documentation recommends writing instructive error messages: instead of generic errors like "failed," include what went wrong and what Claude should try next. A billing-dispute agent uses lookup_order, which currently catches all exceptions and returns a tool_result with is_error: true and only "Tool execution failed." Monitoring shows two failure modes: the agent retries the identical call until hitting the turn limit, or immediately calls escalate_to_human without trying alternatives. Which change follows the documented recommendation and gives Claude the information it needs to select the correct recovery action for each error type?
+A. Implement retry logic with exponential backoff inside each tool implementation so transient errors are resolved transparently before any failure result is surfaced to Claude.
+B. Remove is_error: true and return error details as normal tool content so Claude reasons about the response as data rather than treating it as a flagged failure condition.
+C. Return error-type-specific messages with is_error: true, such as "Order not found—try get_customer to search by phone" for data errors and "Database timeout (transient)—retry should succeed" for infrastructure errors.
+D. Add an error-classification step in the agentic loop that intercepts tool errors before Claude sees them, tags each as retry, try_alternative, or escalate, and appends that recommendation to the tool result.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: el error debe decir qué ocurrió y qué acción tiene sentido; así Claude puede distinguir datos inexistentes de fallos transitorios y escoger retry, alternativa o escalación.
+Por qué D es la trampa principal: una capa de clasificación externa podría funcionar, pero añade lógica separada cuando la recomendación es hacer el propio tool_result informativo para el modelo.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 96
+Production logs show that when the agent handles complex billing disputes requiring 6+ tool calls, it sometimes exhausts its max_turns limit after gathering data but before completing resolution or escalating. The team's goal is to guarantee that every customer interaction ends with either a completed resolution or a human handoff, regardless of how the agent loop terminates. Which approach achieves this guarantee?
+A. Add system-prompt instructions telling the agent to call escalate_to_human with a summary whenever it determines it cannot complete resolution within its remaining actions.
+B. Implement a pre-tool-use hook that counts tool invocations and terminates the loop with automatic escalation once the agent reaches 80% of its max_turns limit.
+C. Split the workflow into two sequential agent invocations: a first agent gathers information, then a second agent handles process_refund or escalate_to_human, each with separate turn budgets.
+D. Add orchestration-layer code that checks the agent's outcome after each loop termination; if the loop ended without a completed resolution or escalation, programmatically call escalate_to_human with the accumulated conversation context and tool results.
+
+Respuesta correcta: D
+
+Explicación
+Por qué es correcta: solo una comprobación externa al terminar el loop puede garantizar el resultado incluso si el agente termina por max_turns, error u otra causa inesperada.
+Por qué A es la trampa principal: pedir al modelo que recuerde escalar mejora el comportamiento, pero no garantiza nada cuando precisamente el loop puede finalizar antes de que ejecute esa instrucción.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 97
+A customer returns four hours after their initial session about the same billing dispute. The previous 32-turn session contains lookup_order results showing "Status: PENDING. Expected resolution: 24-48 hours." In testing, when resuming sessions with stale tool results, the agent often references outdated data even after subsequent fresh tool calls return different information. What approach most reliably handles returning customers?
+A. Start a new session, inject a structured summary of the previous interaction (issue type, actions taken, resolution status), then make fresh tool calls before engaging.
+B. Resume with full history but filter out previous tool_result messages before resuming, keeping only human/assistant turns so the agent must re-fetch needed data.
+C. Resume with full history and add a system-prompt instruction telling the agent to always prefer the most recent tool results when multiple calls to the same tool exist in context.
+D. Resume with full history and configure the agent to automatically re-call all previously used tools at session start to ensure data freshness.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: crea un contexto limpio con la información histórica útil resumida y obliga a consultar de nuevo el estado dinámico antes de responder.
+Por qué B es la trampa principal: eliminar tool_results antiguos ayuda, pero las respuestas previas del asistente todavía pueden contener y reforzar estados ya obsoletos.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 98
+The agent verifies customer identity through a multi-step process before resetting passwords. During testing, you notice that after the customer answers the third verification question, the agent asks them to provide their name again, as if the earlier exchange never happened. What is the most likely cause of this behavior?
+A. The verification tool is clearing the agent's internal state after each successful validation step.
+B. The prompt lacks instructions telling Claude to remember information across multiple exchanges.
+C. The conversation history is not being passed in subsequent API requests.
+D. Claude's memory retention is limited to two conversational turns by default, requiring explicit configuration to extend it.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: las llamadas independientes a la API no comparten memoria automáticamente: si no se reenvía el historial, Claude no puede conocer el nombre proporcionado en turnos anteriores.
+Por qué B es la trampa principal: parece un problema de prompt, pero Claude no puede 'recordar mejor' información que literalmente no está presente en la solicitud actual.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 99
+The process_refund tool returns two types of errors: transient technical errors such as 503 Service Unavailable or connection timeout (about 5% of calls), and permanent business errors such as "Order exceeds 30-day return window" or "Item already refunded" (about 12%). Monitoring shows the agent wastes 3-4 turns retrying business errors that can never succeed. Currently, both error types return only a plain-text message to Claude. What is the most effective way to reduce wasted retries while improving customer-facing response quality?
+A. Add few-shot examples showing how to distinguish retriable from non-retriable errors by parsing error-message text.
+B. Return structured error responses with retriable: false for business errors and a customer-friendly explanation for Claude to use.
+C. Add a check_refund_eligibility tool that must be called before process_refund to prevent business-rule violations.
+D. Implement automatic retry logic at the tool level for technical errors only, passing business errors to Claude without retries.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: un campo retriable explícito evita retries imposibles y una explicación amigable permite a Claude comunicar correctamente el motivo al cliente.
+Por qué D es la trampa principal: reintentar automáticamente solo errores técnicos es útil, pero si los errores de negocio siguen siendo texto plano Claude recibe menos estructura para decidir y explicar el resultado.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 100
+Your agent is handling a billing dispute. After calling get_customer and lookup_order, it identifies that the dispute involves a promotional pricing error requiring manager approval, beyond the agent's authorization level. How should the workflow handle this mid-process escalation?
+A. Attempt the refund with process_refund anyway, escalating only if the system rejects the transaction.
+B. Persist the complete conversation and tool-response history to a database, then call escalate_to_human with a reference ID.
+C. Compile a structured handoff with customer details, order info, and the identified issue before calling escalate_to_human.
+D. Call escalate_to_human passing only the customer's original message.
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: el humano necesita un handoff accionable con cliente, orden, hallazgos y motivo de escalación, no volver a reconstruir todo desde cero.
+Por qué B es la trampa principal: persistir todo el historial conserva información, pero enviar un reference ID sin un resumen estructurado obliga al humano a revisar mucho contexto bruto.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 101
+After expanding the agent's MCP tools with delivery-specific capabilities such as check_delivery_status, contact_driver, issue_credit, apply_promo_code, update_delivery_address, and reschedule_delivery, the total tool count has grown from 4 to 10. Evaluation shows tool-selection accuracy dropped from 88% to 71%. Most errors involve semantically overlapping tools—for example, issue_credit is called when process_refund was correct, or check_delivery_status is called when lookup_order already returns the needed data. Which approach structurally eliminates the semantic overlap identified in the logs as the error source?
+A. Consolidate semantically overlapping tools—merge issue_credit and process_refund into a single resolve_compensation tool with an action parameter, and fold check_delivery_status into lookup_order with an optional include_tracking flag.
+B. Add few-shot examples to the system prompt demonstrating correct selection for each ambiguous tool pair.
+C. Enable the tool-search tool with defer_loading on the six new tools, keeping the original four always loaded so the agent dynamically discovers specialized tools only when needed.
+D. Split the tools across two subagents—a financial-resolution agent and a delivery-operations agent—with a coordinator routing between them.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: fusionar capacidades que compiten semánticamente elimina la decisión ambigua en el origen; el modelo ya no tiene dos tools casi equivalentes entre las que equivocarse.
+Por qué D es la trampa principal: separar dominios reduce parte del espacio de herramientas, pero dentro del subagente financiero seguirían coexistiendo process_refund e issue_credit y la ambigüedad no desaparece.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 102
+You are implementing escalation logic for when the agent should call escalate_to_human. Your team proposes four different approaches for triggering escalation. Which approach will most reliably identify cases that genuinely require human intervention?
+A. Build a rules engine that maps specific issue types, customer segments, and product categories to escalation decisions, removing the need for model judgment calls.
+B. Instruct the agent to escalate when the customer requests a human, when the issue requires policy exceptions, or when the agent cannot make meaningful progress.
+C. Implement sentiment analysis that monitors frustration indicators and triggers escalation when a configured threshold is exceeded.
+D. Configure the agent to escalate after three consecutive tool calls that fail to resolve the customer's stated issue.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: combina tres señales directamente relacionadas con la necesidad real de intervención humana: petición explícita, autoridad/política fuera del agente y falta de progreso útil.
+Por qué A es la trampa principal: un rules engine es determinista, pero una taxonomía fija de tipos y segmentos puede no capturar casos nuevos o contextuales que también requieren un humano.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 103
+Compliance requires that refunds exceeding $500 automatically escalate to a human agent; this rule cannot be left to model discretion. Despite clear system-prompt instructions, production logs show the agent occasionally processes high-value refunds directly (3% failure rate). How should you achieve guaranteed compliance?
+A. Add few-shot examples to the prompt showing correct escalation behavior at various refund amounts such as $400, $500, and $600.
+B. Modify the refund tool to return an error saying "Amount exceeds policy limit—please escalate" when the threshold is exceeded.
+C. Implement a hook to intercept tool calls; when the refund-process amount exceeds $500, block it and invoke human escalation.
+D. Strengthen the system prompt with emphatic language such as "CRITICAL POLICY: Refunds over $500 MUST trigger human escalation. NEVER process these directly."
+
+Respuesta correcta: C
+
+Explicación
+Por qué es correcta: la regla de compliance debe aplicarse fuera del juicio probabilístico del modelo: el hook puede bloquear determinísticamente la tool call y forzar la escalación.
+Por qué B es la trampa principal: impedir que la tool procese el importe protege la transacción, pero todavía depende de que el agente interprete el error y ejecute correctamente la escalación requerida.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 104
+When the agent calls lookup_order and receives order details showing the item was purchased 45 days ago, how does the agentic loop determine whether to call process_refund or escalate_to_human next?
+A. The agent follows a pre-configured decision tree mapping order attributes to specific tool calls.
+B. The order details are added to the conversation and the model reasons about which action to take.
+C. The orchestration layer automatically routes to the next tool based on the order's status field.
+D. The agent executes the remaining steps in a tool sequence planned at the start of the request.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: en un agentic loop el tool_result se añade al contexto y el modelo usa esa nueva evidencia, junto con instrucciones y políticas, para decidir la siguiente acción.
+Por qué A es la trampa principal: muchos sistemas tradicionales usan decision trees, pero el comportamiento descrito de un agent loop no requiere una ruta preconfigurada para cada atributo.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 105
+A customer contacts the agent about a warranty claim on a power drill. Resolving this requires multiple sequential tool calls: get_customer to look up the account, lookup_order to find purchase details, and then either process_refund or escalate_to_human depending on warranty eligibility. You are implementing the agentic loop using the Claude API. What is the primary mechanism your application uses to determine whether to continue the loop or stop?
+A. Track the number of tool calls made and exit the loop once a preconfigured maximum is reached.
+B. Check the stop_reason field in each API response—the loop continues while it equals tool_use and exits when it changes to end_turn or another terminal value.
+C. Manually set the tool_choice parameter to none after the final expected tool call to force Claude to stop requesting tools.
+D. Check whether Claude's response contains a text content block; if text is present, the agent has produced its final answer and the loop should exit.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: stop_reason es la señal explícita de la API: tool_use indica que el loop debe ejecutar una tool y continuar; end_turn u otro estado terminal indica que debe finalizar o manejar ese cierre.
+Por qué D es la trampa principal: una respuesta puede contener texto y al mismo tiempo solicitar tools; la mera presencia de un bloque de texto no es una condición fiable de terminación.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 106
+A customer raises three separate issues during one session: a refund inquiry (turns 1-15), a subscription question (turns 16-30), and a payment-method update (turns 31-45). At turn 48, the customer asks "What happened with my refund?" The conversation is approaching context limits. What strategy best maintains the agent's ability to address all issues throughout the session?
+A. Implement sliding-window context that retains the most recent 30 turns.
+B. Extract and persist structured issue data such as order IDs, amounts, and statuses into a separate context layer.
+C. Rely on MCP tools to re-fetch relevant information on demand when the customer references earlier issues.
+D. Summarize earlier turns into a narrative description, preserving full message history only for the active issue.
+
+Respuesta correcta: B
+
+Explicación
+Por qué es correcta: una capa de estado estructurado conserva datos esenciales de cada issue aunque sus turnos originales salgan de la ventana de contexto.
+Por qué D es la trampa principal: un resumen narrativo ahorra contexto, pero puede perder campos exactos, estados y referencias entre varios asuntos independientes.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 107
+Production logs reveal inconsistent error handling: when lookup_order fails, the agent sometimes retries 5+ times even when the order ID does not exist, sometimes escalates immediately for temporary network issues, and sometimes asks users for clarification when the issue is a backend permission error. Investigation shows the MCP tool returns a uniform response such as {isError: true, content: [{type: text, text: "Operation failed"}]}. The agent cannot distinguish between error types. What is the most effective improvement?
+A. Enhance error responses with structured metadata: include errorCategory (transient/validation/permission), an isRetryable boolean, and a description of what caused the failure.
+B. Implement retry logic with exponential backoff in the MCP server for all errors, returning to the agent only after retries are exhausted.
+C. Create an analyze_error MCP tool the agent calls after any failure to determine the error category and recommended action.
+D. Add few-shot examples to the system prompt demonstrating how to interpret error-message patterns and select appropriate responses for each.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: el problema raíz es que todos los fallos se ven iguales; categoría, reintento permitido y causa proporcionan las señales necesarias para una política de recuperación consistente.
+Por qué C es la trampa principal: una tool analyze_error podría clasificar el fallo, pero añade otra llamada y complejidad para información que debería venir directamente de la tool que conoce la causa.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
+
+Pregunta 108
+During testing, you find that when a customer says "I need a refund for my recent purchase," the agent calls process_refund immediately but populates the required order_id parameter with a plausible-looking fabricated value instead of first calling lookup_order to retrieve the actual order ID. The refund call fails because the fabricated ID does not exist. Which change directly addresses the root cause of the agent fabricating the order_id value?
+A. Update the process_refund tool description to explicitly state that order_id must be obtained from a prior lookup_order call and must never be assumed or invented.
+B. Pre-parse incoming customer messages to extract any order IDs mentioned, and inject them into conversation context before passing to Claude.
+C. Add server-side validation that checks whether order_id exists in your database before executing the refund, returning an error to the agent if not found.
+D. Switch tool_choice from auto to any to force the agent to make a tool call on every turn.
+
+Respuesta correcta: A
+
+Explicación
+Por qué es correcta: la descripción de process_refund debe expresar la procedencia obligatoria de order_id y prohibir explícitamente inventarlo, guiando al modelo a llamar primero lookup_order.
+Por qué C es la trampa principal: la validación server-side es una buena defensa adicional, pero solo detecta el ID inventado después de que el agente ya cometió el error de razonamiento y selección de tools.
+
+Fuente oficial: [Tutoría guiada - Profesor del curso](#tutoria-guiada)
