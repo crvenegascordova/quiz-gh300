@@ -42,6 +42,40 @@ const { totalQuestions = 0, balotarios = [], defaultLimit = 30 } = Astro.props;
 			<small>Las preguntas se seleccionan aleatoriamente</small>
 		</label>
 	</div>
+	<div id="test-progress-card" class="test-progress-card hidden" aria-live="polite">
+		<div class="test-progress-header">
+			<div>
+				<span class="step-label text-gh-blue">PROGRESO DEL TEST</span>
+				<strong id="test-progress-label" class="test-progress-label">0 / 0 terminadas</strong>
+			</div>
+			<span id="test-progress-percent" class="category-pill">0%</span>
+		</div>
+		<div class="progress-track !my-3">
+			<span id="test-progress-bar" style="width: 0%"></span>
+		</div>
+		<p id="test-progress-status" class="test-progress-status"></p>
+		<div class="test-progress-actions">
+			<button
+				id="toggle-completed-questions-btn"
+				class="button button-secondary !py-2 !px-3.5 !text-xs"
+				type="button"
+				aria-expanded="false"
+				disabled
+			>
+				Revisar preguntas terminadas (0)
+			</button>
+			<button
+				id="reset-test-progress-btn"
+				class="button button-warning !py-2 !px-3.5 !text-xs hidden"
+				type="button"
+			>
+				Reiniciar test desde cero
+			</button>
+		</div>
+		<div id="completed-questions-panel" class="completed-questions-panel hidden">
+			<div id="completed-questions-list" class="completed-questions-list"></div>
+		</div>
+	</div>
 	<button id="start-button" class="button button-primary" type="button"
 		>Comenzar examen <span>→</span></button
 	>

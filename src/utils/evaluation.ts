@@ -506,6 +506,83 @@ export function selectUnseenQuestionsForBalotario<
 }
 
 /**
+ * Filtra los intentos realizados estrictamente después de una marca de reinicio ISO (`resetAt`).
+ * Si `resetAt` no existe o no es una fecha válida, retorna todos los intentos sin filtrar.
+ */
+export function filterAttemptsAfterReset<T extends { created_at?: string }>(
+	attempts: T[],
+	resetAt?: string | null,
+): T[] {
+	if (!resetAt) return [...attempts];
+	const resetTime = Date.parse(resetAt);
+	if (Number.isNaN(resetTime)) return [...attempts];
+
+	return attempts.filter((attempt) => {
+		if (!attempt.created_at) return false;
+		const attemptTime = Date.parse(attempt.created_at);
+		if (Number.isNaN(attemptTime)) return false;
+		return attemptTime > resetTime;
+	});
+}
+
+export interface BalotarioProgress<T> {
+	totalInBalotario: number;
+	completedCount: number;
+	unseenInBalotario: number;
+	coveragePercent: number;
+	completedBalotario: boolean;
+	unseenPool: T[];
+	completedQuestions: T[];
+}
+
+/**
+ * Calcula el progreso del ciclo actual de un test/balotario específico respetando
+ * su última fecha de reinicio (`resetAt`). Permite mostrar el contador de preguntas
+ * terminadas, listarlas para revisión y seleccionar las aún no vistas.
+ */
+export function computeBalotarioProgress<T extends { id: string; balotario: string }>(
+	allQuestions: T[],
+	balotario: string,
+	attempts: Array<{ created_at?: string; question_ids?: string | null }>,
+	resetAt?: string | null,
+): BalotarioProgress<T> {
+	const balotarioQuestions = allQuestions.filter((q) => q.balotario === balotario);
+	if (balotarioQuestions.length === 0) {
+		return {
+			totalInBalotario: 0,
+			completedCount: 0,
+			unseenInBalotario: 0,
+			coveragePercent: 0,
+			completedBalotario: false,
+			unseenPool: [],
+			completedQuestions: [],
+		};
+	}
+
+	const cycleAttempts = filterAttemptsAfterReset(attempts, resetAt);
+	const attemptIdsList = parseAttemptQuestionIds(cycleAttempts);
+	const metrics = computeCoverageMetrics(
+		balotarioQuestions.map((q) => q.id),
+		attemptIdsList,
+	);
+	const unseenSet = new Set(metrics.unseenQuestionIds);
+	const completedQuestions = balotarioQuestions.filter((q) => !unseenSet.has(q.id));
+	const completedBalotario = metrics.unseenCount === 0;
+
+	return {
+		totalInBalotario: balotarioQuestions.length,
+		completedCount: metrics.practicedCount,
+		unseenInBalotario: metrics.unseenCount,
+		coveragePercent: metrics.coveragePercent,
+		completedBalotario,
+		unseenPool: completedBalotario
+			? [...balotarioQuestions]
+			: balotarioQuestions.filter((q) => unseenSet.has(q.id)),
+		completedQuestions,
+	};
+}
+
+/**
  * Extrae las preguntas en las que el usuario cometió un error en una sesión de examen.
  */
 export function extractFailedQuestions<

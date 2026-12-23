@@ -98,6 +98,25 @@
 		</div>
 	</div>
 
+	<div id="test-completed-container" class="test-completed-container hidden" aria-live="polite">
+		<div class="test-progress-header">
+			<div>
+				<span class="step-label text-gh-blue">PROGRESO DEL TEST</span>
+				<h3 id="results-test-progress-title" class="m-0 mt-1 text-base font-bold text-[#f0f6fc]"></h3>
+			</div>
+			<span id="results-test-progress-percent" class="category-pill">0%</span>
+		</div>
+		<div class="progress-track !my-3">
+			<span id="results-test-progress-bar" style="width: 0%"></span>
+		</div>
+		<p id="results-test-progress-status" class="text-sm text-[#c9d1d9] m-0"></p>
+		<div id="results-reset-test-row" class="mt-4 hidden">
+			<button id="results-reset-test-btn" class="button button-warning" type="button">
+				Reiniciar test desde cero
+			</button>
+		</div>
+	</div>
+
 	<div class="results-actions">
 		<button id="restart-button" class="button button-primary" type="button"
 			>Volver a la configuración <span>↗</span></button

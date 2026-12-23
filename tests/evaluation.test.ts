@@ -13,6 +13,8 @@ import {
 	computeCoverageMetrics,
 	parseAttemptQuestionIds,
 	selectUnseenQuestionsForBalotario,
+	filterAttemptsAfterReset,
+	computeBalotarioProgress,
 	extractFailedQuestions,
 	extractAllHistoricalFailedQuestions,
 } from '../src/utils/evaluation';
@@ -679,6 +681,100 @@ describe('Flujo de Evaluación y Corrección de Respuestas (SDD Quiz GH-300)', (
 				{ question_ids: JSON.stringify([123, 'q3']) },
 			]);
 			expect(parsed).toEqual([['q1', 'q2'], [], [], ['q3']]);
+		});
+	});
+
+	describe('12. Progreso, Revisión de Preguntas Terminadas y Reinicio por Test (computeBalotarioProgress)', () => {
+		const samplePool = [
+			{ id: 'tg-1', balotario: 'Preguntas tutoría guiada' },
+			{ id: 'tg-2', balotario: 'Preguntas tutoría guiada' },
+			{ id: 'tg-3', balotario: 'Preguntas tutoría guiada' },
+			{ id: 'tg-4', balotario: 'Preguntas tutoría guiada' },
+			{ id: 'b1-1', balotario: 'Balotario 1' },
+		];
+
+		it('filterAttemptsAfterReset debe retornar solo intentos posteriores a resetAt', () => {
+			const attempts = [
+				{ created_at: '2026-12-01T10:00:00.000Z', question_ids: '["tg-1"]' },
+				{ created_at: '2026-12-10T10:00:00.000Z', question_ids: '["tg-2"]' },
+				{ created_at: '2026-12-15T10:00:00.000Z', question_ids: '["tg-3"]' },
+			];
+			const filtered = filterAttemptsAfterReset(attempts, '2026-12-10T10:00:00.000Z');
+			expect(filtered.length).toBe(1);
+			expect(filtered[0].created_at).toBe('2026-12-15T10:00:00.000Z');
+		});
+
+		it('filterAttemptsAfterReset debe retornar todos si resetAt es nulo o inválido', () => {
+			const attempts = [{ created_at: '2026-12-01T10:00:00.000Z' }];
+			expect(filterAttemptsAfterReset(attempts, null)).toEqual(attempts);
+			expect(filterAttemptsAfterReset(attempts, 'fecha-invalida')).toEqual(attempts);
+		});
+
+		it('debe calcular preguntas terminadas, pendientes y porcentaje antes de reiniciar', () => {
+			const attempts = [
+				{
+					created_at: '2026-12-01T10:00:00.000Z',
+					question_ids: JSON.stringify(['tg-1', 'tg-3', 'b1-1']),
+				},
+			];
+			const progress = computeBalotarioProgress(
+				samplePool,
+				'Preguntas tutoría guiada',
+				attempts,
+				null,
+			);
+			expect(progress.totalInBalotario).toBe(4);
+			expect(progress.completedCount).toBe(2);
+			expect(progress.unseenInBalotario).toBe(2);
+			expect(progress.coveragePercent).toBe(50);
+			expect(progress.completedBalotario).toBe(false);
+			expect(progress.completedQuestions.map((q) => q.id)).toEqual(['tg-1', 'tg-3']);
+			expect(progress.unseenPool.map((q) => q.id)).toEqual(['tg-2', 'tg-4']);
+		});
+
+		it('debe reiniciar el contador a 0 tras resetAt y contar solo el nuevo ciclo', () => {
+			const attempts = [
+				{
+					created_at: '2026-12-01T10:00:00.000Z',
+					question_ids: JSON.stringify(['tg-1', 'tg-2', 'tg-3', 'tg-4']),
+				},
+				{
+					created_at: '2026-12-22T12:00:00.000Z',
+					question_ids: JSON.stringify(['tg-2']),
+				},
+			];
+			const progressAfterReset = computeBalotarioProgress(
+				samplePool,
+				'Preguntas tutoría guiada',
+				attempts,
+				'2026-12-20T00:00:00.000Z',
+			);
+			expect(progressAfterReset.completedCount).toBe(1);
+			expect(progressAfterReset.unseenInBalotario).toBe(3);
+			expect(progressAfterReset.coveragePercent).toBe(25);
+			expect(progressAfterReset.completedBalotario).toBe(false);
+			expect(progressAfterReset.completedQuestions.map((q) => q.id)).toEqual(['tg-2']);
+			expect(progressAfterReset.unseenPool.map((q) => q.id)).toEqual(['tg-1', 'tg-3', 'tg-4']);
+		});
+
+		it('debe marcar completedBalotario=true cuando se completan todas las preguntas del ciclo', () => {
+			const attempts = [
+				{
+					created_at: '2026-12-22T12:00:00.000Z',
+					question_ids: JSON.stringify(['tg-1', 'tg-2', 'tg-3', 'tg-4']),
+				},
+			];
+			const progress = computeBalotarioProgress(
+				samplePool,
+				'Preguntas tutoría guiada',
+				attempts,
+				'2026-12-20T00:00:00.000Z',
+			);
+			expect(progress.completedCount).toBe(4);
+			expect(progress.unseenInBalotario).toBe(0);
+			expect(progress.coveragePercent).toBe(100);
+			expect(progress.completedBalotario).toBe(true);
+			expect(progress.unseenPool.length).toBe(4);
 		});
 	});
 });

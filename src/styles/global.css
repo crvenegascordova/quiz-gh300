@@ -361,6 +361,49 @@
 	.coverage-container {
 		@apply my-8 rounded-[16px] border border-[#273554] bg-[#0c1631] p-5 sm:p-7;
 	}
+	.test-progress-card,
+	.test-completed-container {
+		@apply my-6 rounded-[16px] border border-[#273554] bg-[#0c1631] p-4 sm:p-6;
+	}
+	.test-completed-container.is-complete {
+		@apply border-[#3fb950]/50 bg-[#0d2219];
+	}
+	.test-progress-header {
+		@apply flex items-center justify-between gap-3 flex-wrap;
+	}
+	.test-progress-label {
+		@apply block mt-1 text-base font-bold text-[#f0f6fc];
+	}
+	.test-progress-status {
+		@apply m-0 text-xs leading-relaxed text-gh-text-muted;
+	}
+	.test-progress-actions {
+		@apply mt-4 flex items-center gap-2.5 flex-wrap;
+	}
+	.completed-questions-panel {
+		@apply mt-4 border-t border-[#273554] pt-4;
+	}
+	.completed-questions-list {
+		@apply grid gap-2.5 max-h-[380px] overflow-y-auto pr-1;
+	}
+	.completed-question-item {
+		@apply rounded-xl border border-[#273554] bg-[#0a1228] px-3.5 py-2.5 text-sm;
+	}
+	.completed-question-summary {
+		@apply cursor-pointer list-none flex items-start justify-between gap-3 text-[#e6edf3] leading-relaxed;
+	}
+	.completed-question-summary::-webkit-details-marker {
+		display: none;
+	}
+	.completed-question-body {
+		@apply mt-3 pt-3 border-t border-[#273554]/80 space-y-2 text-xs leading-relaxed text-[#c9d1d9];
+	}
+	.completed-status-ok {
+		@apply shrink-0 rounded border border-[#3fb950]/40 bg-[#142d1f] px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-[#7ee787];
+	}
+	.completed-status-fail {
+		@apply shrink-0 rounded border border-[#f85149]/40 bg-[#33171b] px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-[#ff7b72];
+	}
 	.coverage-header {
 		@apply mb-3;
 	}
