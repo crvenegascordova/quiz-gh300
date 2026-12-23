@@ -120,9 +120,11 @@ Google Cloud incluye en su capa gratuita mensual permanente:
      - Tipo de máquina: **`e2-micro`** (2 vCPU compartidas, 1 GB de memoria RAM).
    - **Disco de arranque:** Haz clic en el botón **Cambiar**:
      - Sistema operativo: **Ubuntu** (versión *Ubuntu 24.04 LTS*) o **Debian 12**.
-     - Tipo de disco de arranque: **Disco persistente estándar** (*Standard persistent disk*).
-     - Tamaño: **15 a 20 GB** (el límite gratuito es hasta 30 GB).
+     - Tipo de disco de arranque: **Disco persistente estándar** (*Standard persistent disk* / `pd-standard`). **Evita `pd-balanced`** (es el valor por defecto en la consola y **sí se cobra**).
+     - Tamaño: **10 a 20 GB** (el límite gratuito es hasta 30 GB).
      - Haz clic en *Seleccionar*.
+   - **Protección de datos / Snapshots automáticos:**
+     - Asegúrate de **desactivar la programación de instantáneas (snapshots)** al crear la VM (o eliminar `default-schedule-1` si la consola la agrega). El almacenamiento de snapshots diarios **no es Always Free** y genera cobros recurrentes.
    - **Firewall:**
      - ✅ Marca la casilla **Permitir tráfico HTTP**
      - ✅ Marca la casilla **Permitir tráfico HTTPS**
@@ -227,6 +229,24 @@ Para asegurarte de que nunca tengas cargos accidentales:
 2. Haz clic en **Crear presupuesto**.
 3. Ponle un monto simbólico (por ejemplo **$1 USD** o **$1.000 CLP**).
 4. Si por alguna razón activaras un servicio de pago fuera del Always Free y consumieras $0.01, Google te enviará una notificación por correo de inmediato.
+
+> **Nota importante:** Incluso en Always Free, Google exige mantener una **cuenta de facturación abierta y activa** (`billingEnabled: true`). Si se cierra o vence una cuenta de prueba gratuita, la VM se detiene automáticamente (`TERMINATED`). Además, al detener y volver a iniciar la instancia, la **IP externa efímera puede cambiar**.
+
+### Checklist rápida Always Free (vía `gcloud` CLI)
+Ejecuta estos comandos para comprobar en segundos que no existan recursos facturables:
+
+```bash
+gcloud compute disks list             # Debe mostrar solo 1 disco pd-standard (<= 30 GB)
+gcloud compute snapshots list         # Debe mostrar 0 items
+gcloud compute resource-policies list # Debe mostrar 0 items (sin snapshots diarios)
+gcloud compute addresses list         # Debe mostrar 0 items (IP efímera gratuita)
+```
+
+> **Respaldo gratuito del historial:** Para respaldar `data/quiz-history.sqlite` sin pagar snapshots, puedes descargarlo directamente a tu equipo:
+> ```bash
+> gcloud compute ssh <INSTANCIA> --zone=us-central1-a --command="sudo cp /home/<USUARIO_SERVICIO>/quiz/data/quiz-history.sqlite /tmp/quiz-history.sqlite && sudo chmod 644 /tmp/quiz-history.sqlite"
+> gcloud compute scp <INSTANCIA>:/tmp/quiz-history.sqlite ./quiz-history-backup.sqlite --zone=us-central1-a
+> ```
 
 ---
 
