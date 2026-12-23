@@ -435,6 +435,77 @@ export function computeCoverageMetrics(
 }
 
 /**
+ * Extrae de forma segura las listas de IDs de preguntas registradas en cada intento.
+ */
+export function parseAttemptQuestionIds(
+	attempts: Array<{ question_ids?: string | null }>,
+): string[][] {
+	return attempts.map((attempt) => {
+		if (!attempt.question_ids) return [];
+		try {
+			const parsed = JSON.parse(attempt.question_ids);
+			return Array.isArray(parsed)
+				? parsed.filter((id): id is string => typeof id === 'string')
+				: [];
+		} catch {
+			return [];
+		}
+	});
+}
+
+export interface BalotarioUnseenSelection<T> {
+	pool: T[];
+	totalInBalotario: number;
+	unseenInBalotario: number;
+	completedBalotario: boolean;
+}
+
+/**
+ * Selecciona las preguntas aún no vistas de un test/balotario específico.
+ * Si el usuario ya practicó todas las preguntas de ese test, retorna el banco completo
+ * del test marcado con `completedBalotario: true` para permitir seguir practicando.
+ */
+export function selectUnseenQuestionsForBalotario<
+	T extends { id: string; balotario: string },
+>(
+	allQuestions: T[],
+	balotario: string,
+	attemptQuestionIdsList: string[][],
+): BalotarioUnseenSelection<T> {
+	const balotarioQuestions = allQuestions.filter((q) => q.balotario === balotario);
+	if (balotarioQuestions.length === 0) {
+		return {
+			pool: [],
+			totalInBalotario: 0,
+			unseenInBalotario: 0,
+			completedBalotario: false,
+		};
+	}
+
+	const metrics = computeCoverageMetrics(
+		balotarioQuestions.map((q) => q.id),
+		attemptQuestionIdsList,
+	);
+
+	if (metrics.unseenCount === 0) {
+		return {
+			pool: [...balotarioQuestions],
+			totalInBalotario: balotarioQuestions.length,
+			unseenInBalotario: 0,
+			completedBalotario: true,
+		};
+	}
+
+	const unseenSet = new Set(metrics.unseenQuestionIds);
+	return {
+		pool: balotarioQuestions.filter((q) => unseenSet.has(q.id)),
+		totalInBalotario: balotarioQuestions.length,
+		unseenInBalotario: metrics.unseenCount,
+		completedBalotario: false,
+	};
+}
+
+/**
  * Extrae las preguntas en las que el usuario cometió un error en una sesión de examen.
  */
 export function extractFailedQuestions<

@@ -72,7 +72,7 @@ La aplicación implementa una arquitectura híbrida de **Astro 5 Islands** con r
    - `ClaudeStudyGuideDialog.astro`: Guía de estudio Claude Developer (Anthropic).
    - `AbandonDialog.astro`: Confirmación accesible para cancelar y reiniciar el examen en curso.
 4. **Configuración de Sesión (`SetupPanel.astro`)**:
-   - Selector de origen: "Todos los tests", "Solo preguntas aún no vistas", "Repasar preguntas falladas históricas" o tests individuales ("Test 1", "Test 2", ...).
+   - Selector de origen: "Todos los tests", "Solo preguntas aún no vistas", "Repasar preguntas falladas históricas" o tests individuales ("Test 1", "Test 2", "Preguntas tutoría guiada", ...). Al elegir un test individual, se filtran automáticamente las preguntas aún no vistas de ese test específico (con fallback al banco completo del test cuando se alcanza el 100% de cobertura del mismo).
    - Control de límite de preguntas con validación dinámica de rango `1..pool.length`.
 5. **Simulador de Examen (`QuizPanel.astro`)**:
    - Progreso visual en barra continua y contador textual.
@@ -120,6 +120,8 @@ Funciones puras, 100% desacopladas del DOM y con cobertura exhaustiva de pruebas
 - **`computeBackButtonState(current: number, selectedCount: number, reviewed: boolean): BackButtonState`**: Controla el botón inferior (`Salir y configurar` vs. `Pregunta anterior`).
 - **`isQuestionReadOnly(answers, index): boolean`**: Determina si una pregunta previa debe mostrarse en modo lectura inmutable.
 - **`computeCoverageMetrics(totalQuestions, attempts): CoverageMetrics`**: Calcula cobertura total de inventario, deduplicando IDs de preguntas vistas en múltiples exámenes.
+- **`parseAttemptQuestionIds(attempts): string[][]`**: Extrae y normaliza de forma segura los arreglos `question_ids` desde los intentos persistidos en SQLite.
+- **`selectUnseenQuestionsForBalotario(allQuestions, balotario, attemptQuestionIdsList)`**: Filtra las preguntas aún no vistas de un test/balotario específico; si todas fueron practicadas, retorna el banco completo del test con `completedBalotario: true`.
 - **`extractFailedQuestions(questions, answers): Question[]`**: Extrae las preguntas erradas de una sesión activa.
 - **`extractAllHistoricalFailedQuestions(allQuestions, attempts): Question[]`**: Consolida y deduplica el banco histórico de errores de una certificación.
 

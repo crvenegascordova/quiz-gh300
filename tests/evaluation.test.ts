@@ -11,6 +11,8 @@ import {
 	isQuestionReadOnly,
 	computeHistoryToggleState,
 	computeCoverageMetrics,
+	parseAttemptQuestionIds,
+	selectUnseenQuestionsForBalotario,
 	extractFailedQuestions,
 	extractAllHistoricalFailedQuestions,
 } from '../src/utils/evaluation';
@@ -608,6 +610,75 @@ describe('Flujo de Evaluación y Corrección de Respuestas (SDD Quiz GH-300)', (
 			];
 			const result = extractAllHistoricalFailedQuestions(allPool, attempts);
 			expect(result.map((q) => q.id)).toEqual(['q4']);
+		});
+	});
+
+	describe('11. Selección de Preguntas No Vistas por Test Específico (selectUnseenQuestionsForBalotario)', () => {
+		const samplePool = [
+			{ id: 't1-1', balotario: 'Preguntas tutoría guiada' },
+			{ id: 't1-2', balotario: 'Preguntas tutoría guiada' },
+			{ id: 't1-3', balotario: 'Preguntas tutoría guiada' },
+			{ id: 't1-4', balotario: 'Preguntas tutoría guiada' },
+			{ id: 'b1-1', balotario: 'Balotario 1' },
+			{ id: 'b1-2', balotario: 'Balotario 1' },
+		];
+
+		it('debe retornar todas las preguntas del test si no hay intentos previos', () => {
+			const res = selectUnseenQuestionsForBalotario(
+				samplePool,
+				'Preguntas tutoría guiada',
+				[],
+			);
+			expect(res.totalInBalotario).toBe(4);
+			expect(res.unseenInBalotario).toBe(4);
+			expect(res.completedBalotario).toBe(false);
+			expect(res.pool.map((q) => q.id)).toEqual(['t1-1', 't1-2', 't1-3', 't1-4']);
+		});
+
+		it('debe excluir preguntas ya vistas en intentos previos del mismo test', () => {
+			const res = selectUnseenQuestionsForBalotario(
+				samplePool,
+				'Preguntas tutoría guiada',
+				[['t1-1', 't1-3'], ['b1-1']],
+			);
+			expect(res.totalInBalotario).toBe(4);
+			expect(res.unseenInBalotario).toBe(2);
+			expect(res.completedBalotario).toBe(false);
+			expect(res.pool.map((q) => q.id)).toEqual(['t1-2', 't1-4']);
+		});
+
+		it('debe hacer fallback al banco completo del test con completedBalotario=true cuando todas ya fueron vistas', () => {
+			const res = selectUnseenQuestionsForBalotario(
+				samplePool,
+				'Preguntas tutoría guiada',
+				[['t1-1', 't1-2'], ['t1-3', 't1-4']],
+			);
+			expect(res.totalInBalotario).toBe(4);
+			expect(res.unseenInBalotario).toBe(0);
+			expect(res.completedBalotario).toBe(true);
+			expect(res.pool.map((q) => q.id)).toEqual(['t1-1', 't1-2', 't1-3', 't1-4']);
+		});
+
+		it('debe manejar un test inexistente o vacío de forma segura', () => {
+			const res = selectUnseenQuestionsForBalotario(
+				samplePool,
+				'Test Inexistente',
+				[['t1-1']],
+			);
+			expect(res.totalInBalotario).toBe(0);
+			expect(res.unseenInBalotario).toBe(0);
+			expect(res.completedBalotario).toBe(false);
+			expect(res.pool).toEqual([]);
+		});
+
+		it('parseAttemptQuestionIds debe parsear arreglos válidos y tolerar JSON corrupto o nulo', () => {
+			const parsed = parseAttemptQuestionIds([
+				{ question_ids: JSON.stringify(['q1', 'q2']) },
+				{ question_ids: 'json invalido' },
+				{ question_ids: null },
+				{ question_ids: JSON.stringify([123, 'q3']) },
+			]);
+			expect(parsed).toEqual([['q1', 'q2'], [], [], ['q3']]);
 		});
 	});
 });

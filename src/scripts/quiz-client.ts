@@ -8,6 +8,8 @@ import {
 	computeHistoryToggleState,
 	computeQuizActions,
 	computeCoverageMetrics,
+	parseAttemptQuestionIds,
+	selectUnseenQuestionsForBalotario,
 	extractFailedQuestions,
 	extractAllHistoricalFailedQuestions,
 	evaluateAnswer,
@@ -336,7 +338,23 @@ export function initQuizPlatform(
 				pool = allQuestions;
 			}
 		} else {
-			pool = allQuestions.filter((item) => item.balotario === selectedBalotario);
+			const balotarioFallback = allQuestions.filter((item) => item.balotario === selectedBalotario);
+			try {
+				const certParam = activeCert ? `?certification=${encodeURIComponent(activeCert.id)}` : "";
+				const response = await fetch(`/api/attempts${certParam}`);
+				const attempts: Attempt[] = await response.json();
+				const selection = selectUnseenQuestionsForBalotario(
+					allQuestions,
+					selectedBalotario,
+					parseAttemptQuestionIds(attempts),
+				);
+				pool = selection.pool;
+				if (selection.completedBalotario) {
+					alert("¡Ya has practicado todas las preguntas de este test! Seleccionando del banco completo del test.");
+				}
+			} catch {
+				pool = balotarioFallback;
+			}
 		}
 
 		const limit = Math.min(Math.max(requestedLimit || 30, 1), pool.length);
@@ -800,6 +818,7 @@ export function initQuizPlatform(
 	function restart(): void {
 		resultsPanel.classList.add("hidden");
 		setupPanel.classList.remove("hidden");
+		updateSetupLimit().catch(() => {});
 	}
 
 	async function updateSetupLimit(): Promise<void> {
@@ -849,9 +868,33 @@ export function initQuizPlatform(
 			}
 		} else {
 			const pool = allQuestions.filter((q) => q.balotario === selectedBalotario);
-			limitInput.max = String(pool.length);
-			if (Number(limitInput.value) > pool.length) limitInput.value = String(pool.length);
-			helpText.textContent = `Entre 1 y ${pool.length} preguntas`;
+			try {
+				const certParam = activeCert ? `?certification=${encodeURIComponent(activeCert.id)}` : "";
+				const res = await fetch(`/api/attempts${certParam}`);
+				const attempts: Attempt[] = await res.json();
+				const selection = selectUnseenQuestionsForBalotario(
+					allQuestions,
+					selectedBalotario,
+					parseAttemptQuestionIds(attempts),
+				);
+				const effectiveMax = selection.completedBalotario
+					? selection.totalInBalotario
+					: Math.max(selection.unseenInBalotario, 1);
+				limitInput.max = String(effectiveMax);
+				if (Number(limitInput.value) > effectiveMax) limitInput.value = String(effectiveMax);
+
+				if (selection.completedBalotario) {
+					helpText.textContent = `Ya completaste las ${selection.totalInBalotario} preguntas de este test. Se seleccionará del banco completo (1 a ${selection.totalInBalotario}).`;
+				} else if (selection.unseenInBalotario < selection.totalInBalotario) {
+					helpText.textContent = `Entre 1 y ${selection.unseenInBalotario} preguntas aún no vistas de este test (${selection.totalInBalotario} en total)`;
+				} else {
+					helpText.textContent = `Entre 1 y ${selection.totalInBalotario} preguntas`;
+				}
+			} catch {
+				limitInput.max = String(pool.length);
+				if (Number(limitInput.value) > pool.length) limitInput.value = String(pool.length);
+				helpText.textContent = `Entre 1 y ${pool.length} preguntas`;
+			}
 		}
 	}
 
