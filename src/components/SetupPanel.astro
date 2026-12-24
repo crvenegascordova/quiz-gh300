@@ -16,6 +16,27 @@ const { totalQuestions = 0, balotarios = [], defaultLimit = 30 } = Astro.props;
 		</div>
 		<span id="setup-question-count" class="question-count">{totalQuestions} preguntas disponibles</span>
 	</div>
+	<div id="resume-session-card" class="resume-session-card hidden" aria-live="polite">
+		<div class="test-progress-header">
+			<div>
+				<span class="step-label text-[#f0883e]">SESIÓN EN ESPERA</span>
+				<strong id="resume-session-title" class="test-progress-label">Examen en curso</strong>
+			</div>
+			<span id="resume-session-badge" class="category-pill !border-[#f0883e]/50 !text-[#f5a882]">En pausa</span>
+		</div>
+		<div class="progress-track !my-3">
+			<span id="resume-session-bar" style="width: 0%"></span>
+		</div>
+		<p id="resume-session-meta" class="test-progress-status"></p>
+		<div class="test-progress-actions">
+			<button id="resume-session-btn" class="button button-primary !py-2 !px-4 !text-xs" type="button">
+				Retomar examen <span>→</span>
+			</button>
+			<button id="discard-session-btn" class="button button-secondary !py-2 !px-3.5 !text-xs" type="button">
+				Descartar
+			</button>
+		</div>
+	</div>
 	<div class="setup-grid">
 		<label class="field">
 			<span>Número de preguntas</span>
@@ -76,7 +97,9 @@ const { totalQuestions = 0, balotarios = [], defaultLimit = 30 } = Astro.props;
 			<div id="completed-questions-list" class="completed-questions-list"></div>
 		</div>
 	</div>
-	<button id="start-button" class="button button-primary" type="button"
-		>Comenzar examen <span>→</span></button
-	>
+	<div class="mt-6 flex justify-center">
+		<button id="start-button" class="button button-primary" type="button"
+			>Comenzar examen <span>→</span></button
+		>
+	</div>
 </section>

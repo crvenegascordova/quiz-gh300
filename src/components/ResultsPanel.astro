@@ -49,39 +49,29 @@
 	<div id="coverage-container" class="coverage-container">
 		<div class="coverage-header">
 			<span class="step-label text-gh-blue">INVENTARIO Y PROGRESO</span>
-			<h3>Control de Inventario y Métricas de Cobertura</h3>
+			<h3>Cobertura del inventario</h3>
 		</div>
-		<div class="coverage-table-wrap">
-			<table class="coverage-table">
-				<thead>
-					<tr>
-						<th>Métrica</th>
-						<th>Valor</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						<td>Total de preguntas existentes en los tests</td>
-						<td id="coverage-total" class="coverage-val">458</td>
-					</tr>
-					<tr>
-						<td>Preguntas que ya han salido en exámenes practicados</td>
-						<td id="coverage-practiced" class="coverage-val">0 (0% de cobertura)</td>
-					</tr>
-					<tr>
-						<td>Preguntas que aún no me han salido</td>
-						<td id="coverage-unseen" class="coverage-val">458</td>
-					</tr>
-				</tbody>
-			</table>
+		<div class="coverage-kpi-grid">
+			<div class="coverage-kpi">
+				<span id="coverage-total" class="coverage-kpi-val">458</span>
+				<span class="coverage-kpi-label">Total</span>
+			</div>
+			<div class="coverage-kpi">
+				<span id="coverage-practiced" class="coverage-kpi-val">0 (0%)</span>
+				<span class="coverage-kpi-label">Vistas</span>
+			</div>
+			<div class="coverage-kpi">
+				<span id="coverage-unseen" class="coverage-kpi-val">458</span>
+				<span class="coverage-kpi-label">Pendientes</span>
+			</div>
 		</div>
 		<div id="unseen-quiz-prompt" class="unseen-quiz-prompt">
 			<p class="unseen-prompt-text">
-				<strong>¿Deseas realizar un cuestionario compuesto exclusivamente por preguntas que aún no has respondido?</strong>
+				Practicar solo preguntas no vistas
 			</p>
 			<div class="unseen-config-row">
 				<label class="unseen-config-label">
-					<span>Cantidad:</span>
+					<span>Cantidad</span>
 					<input
 						type="number"
 						id="results-unseen-limit-input"
@@ -91,8 +81,8 @@
 						value="30"
 					/>
 				</label>
-				<button id="start-unseen-btn" class="button button-secondary" type="button">
-					Practicar preguntas no vistas (<span id="unseen-count-btn">0</span>) <span>→</span>
+				<button id="start-unseen-btn" class="button button-secondary !py-2.5 !px-4 !text-xs whitespace-nowrap" type="button">
+					Practicar (<span id="unseen-count-btn">0</span>) <span>→</span>
 				</button>
 			</div>
 		</div>

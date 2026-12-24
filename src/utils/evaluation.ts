@@ -582,6 +582,107 @@ export function computeBalotarioProgress<T extends { id: string; balotario: stri
 	};
 }
 
+export interface SerializedActiveSession {
+	certification: string;
+	balotario: string | null;
+	questionIds: string[];
+	current: number;
+	selected: string[];
+	reviewed: boolean;
+	answers: Array<{ correct: boolean; category: string } | null>;
+	selections: string[][];
+	isTranslated: boolean;
+	updatedAt?: string;
+}
+
+export interface RestoredActiveSession<T> {
+	questions: T[];
+	balotario: string | null;
+	current: number;
+	selected: string[];
+	reviewed: boolean;
+	answers: Array<{ correct: boolean; category: string } | undefined>;
+	selections: string[][];
+	isTranslated: boolean;
+	answeredCount: number;
+	updatedAt?: string;
+}
+
+/**
+ * Serializa el estado de la sesión activa de forma inmutable y segura para JSON/SQLite,
+ * convirtiendo entradas `undefined` de `answers` en `null`.
+ */
+export function serializeActiveSession<T extends { id: string }>(input: {
+	certification: string;
+	balotario: string | null;
+	questions: T[];
+	current: number;
+	selected: string[];
+	reviewed: boolean;
+	answers: Array<{ correct: boolean; category: string } | undefined>;
+	selections: string[][];
+	isTranslated: boolean;
+}): SerializedActiveSession {
+	const total = input.questions.length;
+	const clampedCurrent = total > 0 ? Math.max(0, Math.min(input.current, total - 1)) : 0;
+
+	return {
+		certification: input.certification,
+		balotario: input.balotario,
+		questionIds: input.questions.map((q) => q.id),
+		current: clampedCurrent,
+		selected: [...input.selected],
+		reviewed: Boolean(input.reviewed),
+		answers: input.answers.map((ans) => (ans ? { ...ans } : null)),
+		selections: input.selections.map((sel) => (Array.isArray(sel) ? [...sel] : [])),
+		isTranslated: Boolean(input.isTranslated),
+	};
+}
+
+/**
+ * Restaura una sesión en espera contra el catálogo vigente de preguntas.
+ * Retorna `null` si el snapshot está vacío, es inválido o alguna pregunta ya no existe.
+ */
+export function restoreActiveSession<T extends { id: string }>(
+	snapshot: SerializedActiveSession | null | undefined,
+	allQuestions: T[],
+): RestoredActiveSession<T> | null {
+	if (!snapshot || !Array.isArray(snapshot.questionIds) || snapshot.questionIds.length === 0) {
+		return null;
+	}
+
+	const byId = new Map(allQuestions.map((q) => [q.id, q]));
+	const questions: T[] = [];
+	for (const id of snapshot.questionIds) {
+		const found = byId.get(id);
+		if (!found) return null;
+		questions.push(found);
+	}
+
+	const current = Math.max(0, Math.min(Number(snapshot.current) || 0, questions.length - 1));
+	const answers = Array.isArray(snapshot.answers)
+		? snapshot.answers.map((ans) => (ans ? { correct: Boolean(ans.correct), category: String(ans.category) } : undefined))
+		: [];
+	const selections = Array.isArray(snapshot.selections)
+		? snapshot.selections.map((sel) => (Array.isArray(sel) ? [...sel] : []))
+		: [];
+	const selected = Array.isArray(snapshot.selected) ? [...snapshot.selected] : [];
+	const answeredCount = answers.filter(Boolean).length;
+
+	return {
+		questions,
+		balotario: snapshot.balotario ?? null,
+		current,
+		selected,
+		reviewed: Boolean(snapshot.reviewed),
+		answers,
+		selections,
+		isTranslated: Boolean(snapshot.isTranslated),
+		answeredCount,
+		updatedAt: snapshot.updatedAt,
+	};
+}
+
 /**
  * Extrae las preguntas en las que el usuario cometió un error en una sesión de examen.
  */

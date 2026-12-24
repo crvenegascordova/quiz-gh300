@@ -124,6 +124,7 @@ Funciones puras, 100% desacopladas del DOM y con cobertura exhaustiva de pruebas
 - **`selectUnseenQuestionsForBalotario(allQuestions, balotario, attemptQuestionIdsList)`**: Filtra las preguntas aún no vistas de un test/balotario específico; si todas fueron practicadas, retorna el banco completo del test con `completedBalotario: true`.
 - **`filterAttemptsAfterReset(attempts, resetAt)`**: Filtra los intentos posteriores a la marca `reset_at` de un test específico.
 - **`computeBalotarioProgress(allQuestions, balotario, attempts, resetAt)`**: Calcula el contador de preguntas terminadas, porcentaje de avance, preguntas pendientes y listado de preguntas terminadas del ciclo actual de un test.
+- **`serializeActiveSession(payload)` / `restoreActiveSession(snapshot, allQuestions)`**: Serializa y restaura de forma segura el estado de una sesión en espera (standby) referenciando preguntas por `id`.
 - **`extractFailedQuestions(questions, answers): Question[]`**: Extrae las preguntas erradas de una sesión activa.
 - **`extractAllHistoricalFailedQuestions(allQuestions, attempts): Question[]`**: Consolida y deduplica el banco histórico de errores de una certificación.
 

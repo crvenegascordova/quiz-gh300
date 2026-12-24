@@ -15,6 +15,8 @@ import {
 	selectUnseenQuestionsForBalotario,
 	filterAttemptsAfterReset,
 	computeBalotarioProgress,
+	serializeActiveSession,
+	restoreActiveSession,
 	extractFailedQuestions,
 	extractAllHistoricalFailedQuestions,
 } from '../src/utils/evaluation';
@@ -775,6 +777,97 @@ describe('Flujo de Evaluación y Corrección de Respuestas (SDD Quiz GH-300)', (
 			expect(progress.coveragePercent).toBe(100);
 			expect(progress.completedBalotario).toBe(true);
 			expect(progress.unseenPool.length).toBe(4);
+		});
+	});
+
+	describe('13. Persistencia de Sesión en Espera / Standby (serializeActiveSession & restoreActiveSession)', () => {
+		const catalog = [
+			{ id: 'q1', text: 'Pregunta 1' },
+			{ id: 'q2', text: 'Pregunta 2' },
+			{ id: 'q3', text: 'Pregunta 3' },
+		];
+
+		it('debe serializar y restaurar exactamente el estado de la sesión sin mutar arreglos', () => {
+			const serialized = serializeActiveSession({
+				certification: 'claude-certified-developer',
+				balotario: 'Preguntas tutoría guiada',
+				questions: catalog,
+				current: 1,
+				selected: ['B'],
+				reviewed: false,
+				answers: [{ correct: true, category: 'cat1' }, undefined],
+				selections: [['A'], ['B']],
+				isTranslated: true,
+			});
+
+			expect(serialized.questionIds).toEqual(['q1', 'q2', 'q3']);
+			expect(serialized.answers).toEqual([{ correct: true, category: 'cat1' }, null]);
+
+			const restored = restoreActiveSession(serialized, catalog);
+			expect(restored).not.toBeNull();
+			expect(restored?.questions.map((q) => q.id)).toEqual(['q1', 'q2', 'q3']);
+			expect(restored?.balotario).toBe('Preguntas tutoría guiada');
+			expect(restored?.current).toBe(1);
+			expect(restored?.selected).toEqual(['B']);
+			expect(restored?.reviewed).toBe(false);
+			expect(restored?.answers).toEqual([{ correct: true, category: 'cat1' }, undefined]);
+			expect(restored?.selections).toEqual([['A'], ['B']]);
+			expect(restored?.isTranslated).toBe(true);
+			expect(restored?.answeredCount).toBe(1);
+		});
+
+		it('debe retornar null si la sesión es nula, vacía o contiene una pregunta inexistente', () => {
+			expect(restoreActiveSession(null, catalog)).toBeNull();
+			expect(
+				restoreActiveSession(
+					{
+						certification: 'gh-300',
+						balotario: null,
+						questionIds: [],
+						current: 0,
+						selected: [],
+						reviewed: false,
+						answers: [],
+						selections: [],
+						isTranslated: false,
+					},
+					catalog,
+				),
+			).toBeNull();
+			expect(
+				restoreActiveSession(
+					{
+						certification: 'gh-300',
+						balotario: null,
+						questionIds: ['q1', 'no-existe'],
+						current: 0,
+						selected: [],
+						reviewed: false,
+						answers: [],
+						selections: [],
+						isTranslated: false,
+					},
+					catalog,
+				),
+			).toBeNull();
+		});
+
+		it('debe acotar current dentro del rango válido al serializar y restaurar', () => {
+			const restored = restoreActiveSession(
+				{
+					certification: 'gh-300',
+					balotario: null,
+					questionIds: ['q1', 'q2'],
+					current: 99,
+					selected: [],
+					reviewed: false,
+					answers: [],
+					selections: [],
+					isTranslated: false,
+				},
+				catalog,
+			);
+			expect(restored?.current).toBe(1);
 		});
 	});
 });

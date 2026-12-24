@@ -332,25 +332,25 @@
 		@apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#8b949e];
 	}
 	.failed-summary-container {
-		@apply my-8 rounded-[16px] border border-[#f85149]/40 bg-[#251518] p-5 sm:p-7;
+		@apply my-6 border-t border-[#f85149]/35 pt-6;
 	}
 	.failed-summary-header {
-		@apply mb-3;
+		@apply mb-2;
 	}
 	.failed-summary-intro {
 		@apply text-sm text-[#c9d1d9] mb-4;
 	}
 	.failed-questions-list {
-		@apply grid gap-3 max-h-[360px] overflow-y-auto pr-1;
+		@apply grid gap-2.5 max-h-[360px] overflow-y-auto pr-1;
 	}
 	.failed-question-item {
-		@apply rounded-lg border border-[#f85149]/25 bg-[#170e11] p-3.5 text-sm;
+		@apply rounded-lg border border-[#f85149]/25 bg-[#170e11] p-3 text-sm;
 	}
 	.failed-question-badge {
 		@apply inline-block rounded bg-[#f85149]/20 px-2 py-0.5 text-xs font-bold text-[#ff7b72] mr-2 mb-1;
 	}
 	.retry-failed-box {
-		@apply mt-5 rounded-xl border border-[#f85149]/30 bg-[#32171c] p-4 text-center sm:text-left sm:flex sm:items-center sm:justify-between sm:gap-4;
+		@apply mt-4 border-t border-[#f85149]/20 pt-4 text-center sm:text-left sm:flex sm:items-center sm:justify-between sm:gap-4;
 	}
 	.retry-failed-question {
 		@apply m-0 text-sm font-semibold text-[#ffdcd7];
@@ -359,11 +359,26 @@
 		@apply bg-[#b62324] hover:bg-[#cf222e] text-white;
 	}
 	.coverage-container {
-		@apply my-8 rounded-[16px] border border-[#273554] bg-[#0c1631] p-5 sm:p-7;
+		@apply my-6 border-t border-[#273554] pt-6;
+	}
+	.coverage-kpi-grid {
+		@apply my-4 grid grid-cols-3 gap-2;
+	}
+	.coverage-kpi {
+		@apply flex flex-col gap-0.5 py-2;
+	}
+	.coverage-kpi-val {
+		@apply text-base sm:text-xl font-black text-gh-blue leading-tight;
+	}
+	.coverage-kpi-label {
+		@apply text-[0.7rem] font-bold uppercase tracking-wider text-gh-muted;
 	}
 	.test-progress-card,
 	.test-completed-container {
 		@apply my-6 rounded-[16px] border border-[#273554] bg-[#0c1631] p-4 sm:p-6;
+	}
+	.resume-session-card {
+		@apply mt-6 mb-2 rounded-[16px] border border-[#f0883e]/45 bg-[#1f1712] p-4 sm:p-6;
 	}
 	.test-completed-container.is-complete {
 		@apply border-[#3fb950]/50 bg-[#0d2219];
@@ -427,13 +442,13 @@
 		@apply text-right font-bold text-gh-blue;
 	}
 	.unseen-quiz-prompt {
-		@apply mt-4 rounded-xl border border-[#30465c] bg-[#112038] p-4 text-center sm:text-left sm:flex sm:items-center sm:justify-between sm:gap-4;
+		@apply mt-2 border-t border-[#273554]/70 pt-4 text-left sm:flex sm:items-center sm:justify-between sm:gap-4;
 	}
 	.unseen-prompt-text {
-		@apply m-0 text-sm font-semibold text-[#c9d1d9];
+		@apply m-0 text-sm font-semibold text-[#dce3eb];
 	}
 	.unseen-config-row {
-		@apply mt-3 flex items-center justify-end gap-3 flex-wrap sm:mt-0;
+		@apply mt-3 flex items-center justify-between gap-3 flex-wrap sm:mt-0 sm:justify-end;
 	}
 	.unseen-config-label {
 		@apply flex items-center gap-2 text-xs font-bold text-[#a9b2bf];
@@ -626,10 +641,11 @@
 	.history-list {
 		@apply overflow-visible border-0;
 	}
+	.history-table-wrap {
+		@apply max-h-[380px] overflow-y-auto pr-1;
+	}
 	.history-table,
-	.history-table tbody,
-	.history-table tr,
-	.history-table td {
+	.history-table tbody {
 		@apply block w-full;
 	}
 	.history-table {
@@ -639,33 +655,77 @@
 		@apply sr-only;
 	}
 	.history-table tbody {
-		@apply grid gap-3;
+		@apply grid gap-2.5;
 	}
 	.history-table tr {
-		@apply rounded-[14px] border border-gh-border bg-gh-card p-4;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-areas:
+			"test test score"
+			"date date date"
+			"total ok fail";
+		gap: 6px 8px;
+		@apply rounded-[12px] border border-gh-border bg-gh-card px-3.5 py-2.5;
 	}
 	.history-table td {
-		@apply flex items-start justify-between gap-4 border-0 p-1.5 text-right;
+		@apply block border-0 p-0 text-left w-auto;
 	}
-	.history-table td::before {
+	.history-table td[data-label="Test"] {
+		grid-area: test;
+		@apply text-sm font-bold text-[#f0f6fc] leading-snug;
+	}
+	.history-table td[data-label="Resultado"] {
+		grid-area: score;
+		@apply text-right text-base font-black text-gh-blue self-start;
+	}
+	.history-table td[data-label="Fecha"] {
+		grid-area: date;
+		@apply text-[0.72rem] text-gh-text-muted pb-1 border-b border-[#273554]/60;
+	}
+	.history-table td[data-label="Preguntas"] {
+		grid-area: total;
+	}
+	.history-table td[data-label="Acertadas"] {
+		grid-area: ok;
+	}
+	.history-table td[data-label="Incorrectas"] {
+		grid-area: fail;
+	}
+	.history-table td[data-label="Preguntas"],
+	.history-table td[data-label="Acertadas"],
+	.history-table td[data-label="Incorrectas"] {
+		@apply flex flex-col items-start gap-0.5 text-sm font-bold pt-0.5;
+	}
+	.history-table td[data-label="Preguntas"]::before,
+	.history-table td[data-label="Acertadas"]::before,
+	.history-table td[data-label="Incorrectas"]::before {
 		content: attr(data-label);
-		@apply text-left text-xs font-bold uppercase tracking-wider text-[#8996a5];
+		@apply text-[0.62rem] font-bold uppercase tracking-wider text-[#8996a5];
 	}
-	.history-table tbody td:first-child,
-	.history-table tbody td:last-child {
-		@apply px-1.5;
+	.history-table td[data-label="Fecha"]::before,
+	.history-table td[data-label="Test"]::before,
+	.history-table td[data-label="Resultado"]::before {
+		content: none;
 	}
-	.history-table tbody tr + tr td {
-		@apply pt-1.5;
+	.history-table .history-failed-section {
+		@apply mt-1.5 w-full;
 	}
-	.history-table th,
-	.history-table td {
-		@apply p-3;
+	.history-table .history-failed-summary {
+		@apply ml-0 inline-block;
 	}
-	.history-table tbody tr + tr td {
-		@apply pt-1.5;
+	.history-table .history-failed-content {
+		@apply mt-2;
 	}
 }
+	.history-table-wrap {
+		@apply max-h-[420px] overflow-y-auto;
+	}
+	.history-pagination {
+		@apply mt-3 flex items-center justify-between gap-2 flex-wrap pt-3 border-t border-[#273554]/70;
+	}
+	.history-pagination-info {
+		@apply text-xs text-gh-text-muted font-medium;
+	}
 
 @media (max-width: 500px) {
 	h1 {

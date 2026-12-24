@@ -10,6 +10,9 @@ import {
 	computeCoverageMetrics,
 	computeBalotarioProgress,
 	filterAttemptsAfterReset,
+	serializeActiveSession,
+	restoreActiveSession,
+	type RestoredActiveSession,
 	extractFailedQuestions,
 	extractAllHistoricalFailedQuestions,
 	evaluateAnswer,
@@ -57,8 +60,120 @@ export function initQuizPlatform(
 	let activeCert: CertificationMeta | null = null;
 	let allQuestions: Question[] = [];
 	let activeSessionBalotario: string | null = null;
+	let pendingSavedSession: RestoredActiveSession<Question> | null = null;
 
 	const state = createInitialState();
+
+	function isQuizInProgress(): boolean {
+		return !quizPanel.classList.contains("hidden") && state.questions.length > 0;
+	}
+
+	async function saveActiveSession(keepalive = false): Promise<void> {
+		if (!activeCert || !isQuizInProgress()) return;
+		const payload = serializeActiveSession({
+			certification: activeCert.id,
+			balotario: activeSessionBalotario,
+			questions: state.questions,
+			current: state.current,
+			selected: state.selected,
+			reviewed: state.reviewed,
+			answers: state.answers,
+			selections: state.selections,
+			isTranslated,
+		});
+		try {
+			await fetch("/api/active-session", {
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(payload),
+				keepalive,
+			});
+		} catch {
+			/* ignore transient network error */
+		}
+	}
+
+	async function clearActiveSession(): Promise<void> {
+		pendingSavedSession = null;
+		$("resume-session-card").classList.add("hidden");
+		if (!activeCert) return;
+		try {
+			await fetch(`/api/active-session?certification=${encodeURIComponent(activeCert.id)}`, {
+				method: "DELETE",
+			});
+		} catch {
+			/* ignore transient network error */
+		}
+	}
+
+	async function checkAndRenderResumeBanner(): Promise<void> {
+		const card = $("resume-session-card");
+		if (!activeCert) {
+			card.classList.add("hidden");
+			pendingSavedSession = null;
+			return;
+		}
+		try {
+			const res = await fetch(`/api/active-session?certification=${encodeURIComponent(activeCert.id)}`);
+			if (!res.ok) {
+				card.classList.add("hidden");
+				return;
+			}
+			const data = await res.json();
+			const restored = restoreActiveSession(data?.session, allQuestions);
+			if (!restored) {
+				card.classList.add("hidden");
+				pendingSavedSession = null;
+				return;
+			}
+			pendingSavedSession = restored;
+			const total = restored.questions.length;
+			const percent = total > 0 ? Math.round((restored.answeredCount / total) * 100) : 0;
+			const titleSuffix = restored.balotario
+				? `: ${restored.balotario.replace(/Balotario/i, "Test")}`
+				: "";
+			$("resume-session-title").textContent = `Tienes un examen en curso${titleSuffix}`;
+			$("resume-session-badge").textContent = `${restored.answeredCount} / ${total}`;
+			$("resume-session-bar").style.width = `${percent}%`;
+
+			const updatedLabel = restored.updatedAt
+				? new Date(restored.updatedAt).toLocaleString("es-ES", {
+						dateStyle: "short",
+						timeStyle: "short",
+					})
+				: "";
+			$("resume-session-meta").textContent =
+				`Pregunta ${restored.current + 1} de ${total} · ${restored.answeredCount} respondidas${updatedLabel ? ` · Guardado el ${updatedLabel}` : ""}`;
+			card.classList.remove("hidden");
+		} catch {
+			card.classList.add("hidden");
+		}
+	}
+
+	function resumeSavedSession(): void {
+		if (!pendingSavedSession) return;
+		const saved = pendingSavedSession;
+		activeSessionBalotario = saved.balotario;
+		state.questions = [...saved.questions];
+		state.current = saved.current;
+		state.selected = [...saved.selected];
+		state.reviewed = saved.reviewed;
+		state.answers = [...saved.answers];
+		state.selections = saved.selections.map((s) => [...s]);
+		isTranslated = saved.isTranslated;
+		updateTranslateButton();
+
+		if (!historyPanel.classList.contains("hidden")) {
+			historyPanel.classList.add("hidden");
+			$("history-arrow").textContent = "↓";
+			historyBtn.setAttribute("aria-expanded", "false");
+		}
+
+		setupPanel.classList.add("hidden");
+		resultsPanel.classList.add("hidden");
+		quizPanel.classList.remove("hidden");
+		renderQuestion();
+	}
 
 	function escapeHtml(text: string): string {
 		return text
@@ -222,85 +337,131 @@ export function initQuizPlatform(
 		isTranslated = !isTranslated;
 		updateTranslateButton();
 		renderQuestion();
+		saveActiveSession().catch(() => {});
 	}
 
 	const abandonDialog = $<HTMLDialogElement>("abandon-dialog");
 	const studyGuideDialog = $<HTMLDialogElement>("study-guide-dialog");
 	const claudeStudyGuideDialog = $<HTMLDialogElement>("claude-study-guide-dialog");
 
+	const HISTORY_PAGE_SIZE = 5;
+	let historyAttemptsCache: Attempt[] = [];
+	let historyCurrentPage = 1;
+
+	function renderHistoryPage(): void {
+		const historyList = $("history-list");
+		if (!historyAttemptsCache.length) {
+			historyList.innerHTML = '<p class="empty-history">Todavía no has completado ningún examen en esta certificación.</p>';
+			return;
+		}
+
+		const totalPages = Math.max(1, Math.ceil(historyAttemptsCache.length / HISTORY_PAGE_SIZE));
+		if (historyCurrentPage > totalPages) historyCurrentPage = totalPages;
+		if (historyCurrentPage < 1) historyCurrentPage = 1;
+
+		const start = (historyCurrentPage - 1) * HISTORY_PAGE_SIZE;
+		const pageItems = historyAttemptsCache.slice(start, start + HISTORY_PAGE_SIZE);
+
+		const tableHtml = `<div class="history-table-wrap"><table class="history-table"><thead><tr><th>Fecha</th><th>Test</th><th>Resultado</th><th>Preguntas</th><th>Acertadas</th><th>Incorrectas</th></tr></thead><tbody>${pageItems
+			.map((attempt) => {
+				const date = new Date(attempt.created_at).toLocaleString("es-ES", {
+					dateStyle: "medium",
+					timeStyle: "short",
+				});
+				let failedItems: FailedQuestionItem[] = [];
+				if (attempt.failed_questions) {
+					try {
+						failedItems = JSON.parse(attempt.failed_questions);
+					} catch {
+						/* ignore invalid json */
+					}
+				}
+				const failedSummaryHtml =
+					failedItems.length > 0
+						? `
+						<div class="history-failed-section">
+							<details class="history-failed-details">
+								<summary class="history-failed-summary">Ver ${failedItems.length} falladas ▾</summary>
+								<div class="history-failed-content">
+									<ol>
+										${failedItems
+											.map(
+												(item) => `
+											<li><strong>${(item.balotario || "").replace(/Balotario/i, "Test")} - Pregunta ${String(item.number).padStart(2, "0")}:</strong> ${item.question}</li>
+										`,
+											)
+											.join("")}
+									</ol>
+									<div class="mt-2.5 pt-2 border-t border-[#f85149]/30">
+										<p class="m-0 mb-1.5 font-semibold text-[#ffdcd7]">¿Deseas generar un nuevo cuestionario corto únicamente con las preguntas que fallaste para volver a practicarlas?</p>
+										<button type="button" class="button button-warning button-retry-attempt-failed" data-attempt-id="${attempt.id}" style="padding: 6px 12px; font-size: 0.8rem;">
+											Practicar preguntas falladas (${failedItems.length}) <span>→</span>
+										</button>
+									</div>
+								</div>
+							</details>
+						</div>
+					`
+						: "";
+
+				const testDisplay = (attempt.balotario || "").replace(/Balotario/i, "Test");
+				return `<tr><td data-label="Fecha">${date}</td><td data-label="Test">${testDisplay}${failedSummaryHtml}</td><td data-label="Resultado" class="history-score">${attempt.score_percent}%</td><td data-label="Preguntas">${attempt.total_questions}</td><td data-label="Acertadas" class="correct">${attempt.correct_answers}</td><td data-label="Incorrectas" class="incorrect">${attempt.incorrect_answers}</td></tr>`;
+			})
+			.join("")}</tbody></table></div>`;
+
+		const paginationHtml =
+			totalPages > 1
+				? `
+				<div class="history-pagination" aria-label="Paginación del historial">
+					<button type="button" class="button button-secondary !py-1.5 !px-3 !text-xs" id="history-prev-page" ${historyCurrentPage === 1 ? "disabled" : ""}>← Anterior</button>
+					<span class="history-pagination-info">Página ${historyCurrentPage} de ${totalPages} · ${historyAttemptsCache.length} exámenes</span>
+					<button type="button" class="button button-secondary !py-1.5 !px-3 !text-xs" id="history-next-page" ${historyCurrentPage === totalPages ? "disabled" : ""}>Siguiente →</button>
+				</div>
+			`
+				: `<div class="history-pagination"><span class="history-pagination-info">${historyAttemptsCache.length} examen${historyAttemptsCache.length === 1 ? "" : "es"} registrado${historyAttemptsCache.length === 1 ? "" : "s"}</span></div>`;
+
+		historyList.innerHTML = tableHtml + paginationHtml;
+
+		document.querySelectorAll<HTMLButtonElement>(".button-retry-attempt-failed").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const attemptId = Number(btn.getAttribute("data-attempt-id"));
+				const targetAttempt = historyAttemptsCache.find((a) => a.id === attemptId);
+				if (!targetAttempt || !targetAttempt.failed_questions) return;
+				try {
+					const items: FailedQuestionItem[] = JSON.parse(targetAttempt.failed_questions);
+					const failedIds = items.map((i) => i.id);
+					const matchedQuestions = allQuestions.filter((q) => failedIds.includes(q.id));
+					if (matchedQuestions.length > 0) {
+						startCustomQuiz(shuffle(matchedQuestions));
+					}
+				} catch {
+					/* ignore invalid json */
+				}
+			});
+		});
+
+		document.getElementById("history-prev-page")?.addEventListener("click", () => {
+			if (historyCurrentPage > 1) {
+				historyCurrentPage -= 1;
+				renderHistoryPage();
+			}
+		});
+		document.getElementById("history-next-page")?.addEventListener("click", () => {
+			if (historyCurrentPage < totalPages) {
+				historyCurrentPage += 1;
+				renderHistoryPage();
+			}
+		});
+	}
+
 	async function loadHistory(): Promise<void> {
 		const certParam = activeCert ? `?certification=${encodeURIComponent(activeCert.id)}` : "";
 		const response = await fetch(`/api/attempts${certParam}`);
 		const attempts: Attempt[] = await response.json();
 
-		if (!attempts.length) {
-			$("history-list").innerHTML = '<p class="empty-history">Todavía no has completado ningún examen en esta certificación.</p>';
-		} else {
-			$("history-list").innerHTML = `<div class="history-table-wrap"><table class="history-table"><thead><tr><th>Fecha</th><th>Test</th><th>Resultado</th><th>Preguntas</th><th>Acertadas</th><th>Incorrectas</th></tr></thead><tbody>${attempts
-				.map((attempt) => {
-					const date = new Date(attempt.created_at).toLocaleString("es-ES", {
-						dateStyle: "medium",
-						timeStyle: "short",
-					});
-					let failedItems: FailedQuestionItem[] = [];
-					if (attempt.failed_questions) {
-						try {
-							failedItems = JSON.parse(attempt.failed_questions);
-						} catch {
-							/* ignore invalid json */
-						}
-					}
-					const failedSummaryHtml =
-						failedItems.length > 0
-							? `
-							<div class="history-failed-section">
-								<details class="history-failed-details">
-									<summary class="history-failed-summary">Ver ${failedItems.length} falladas ▾</summary>
-									<div class="history-failed-content">
-										<ol>
-											${failedItems
-												.map(
-													(item) => `
-												<li><strong>${(item.balotario || "").replace(/Balotario/i, "Test")} - Pregunta ${String(item.number).padStart(2, "0")}:</strong> ${item.question}</li>
-											`,
-												)
-												.join("")}
-										</ol>
-										<div class="mt-2.5 pt-2 border-t border-[#f85149]/30">
-											<p class="m-0 mb-1.5 font-semibold text-[#ffdcd7]">¿Deseas generar un nuevo cuestionario corto únicamente con las preguntas que fallaste para volver a practicarlas?</p>
-											<button type="button" class="button button-warning button-retry-attempt-failed" data-attempt-id="${attempt.id}" style="padding: 6px 12px; font-size: 0.8rem;">
-												Practicar preguntas falladas (${failedItems.length}) <span>→</span>
-											</button>
-										</div>
-									</div>
-								</details>
-							</div>
-						`
-							: "";
-
-					const testDisplay = (attempt.balotario || "").replace(/Balotario/i, "Test");
-					return `<tr><td data-label="Fecha">${date}</td><td data-label="Test">${testDisplay}${failedSummaryHtml}</td><td data-label="Resultado" class="history-score">${attempt.score_percent}%</td><td data-label="Preguntas">${attempt.total_questions}</td><td data-label="Acertadas" class="correct">${attempt.correct_answers}</td><td data-label="Incorrectas" class="incorrect">${attempt.incorrect_answers}</td></tr>`;
-				})
-				.join("")}</tbody></table></div>`;
-
-			document.querySelectorAll<HTMLButtonElement>(".button-retry-attempt-failed").forEach((btn) => {
-				btn.addEventListener("click", () => {
-					const attemptId = Number(btn.getAttribute("data-attempt-id"));
-					const targetAttempt = attempts.find((a) => a.id === attemptId);
-					if (!targetAttempt || !targetAttempt.failed_questions) return;
-					try {
-						const items: FailedQuestionItem[] = JSON.parse(targetAttempt.failed_questions);
-						const failedIds = items.map((i) => i.id);
-						const matchedQuestions = allQuestions.filter((q) => failedIds.includes(q.id));
-						if (matchedQuestions.length > 0) {
-							startCustomQuiz(shuffle(matchedQuestions));
-						}
-					} catch {
-						/* ignore invalid json */
-					}
-				});
-			});
-		}
+		historyAttemptsCache = attempts;
+		historyCurrentPage = 1;
+		renderHistoryPage();
 
 		// Actualizar control de inventario y métricas de cobertura en el historial
 		const allAttemptQuestionIds = attempts.map((a) => {
@@ -314,7 +475,7 @@ export function initQuizPlatform(
 		const metrics = computeCoverageMetrics(allQuestionIds, allAttemptQuestionIds);
 
 		$("history-coverage-total").textContent = String(metrics.totalAvailable);
-		$("history-coverage-practiced").textContent = `${metrics.practicedCount} (${metrics.coveragePercent}% de cobertura)`;
+		$("history-coverage-practiced").textContent = `${metrics.practicedCount} (${metrics.coveragePercent}%)`;
 		$("history-coverage-unseen").textContent = String(metrics.unseenCount);
 
 		const historyUnseenPrompt = $("history-unseen-prompt");
@@ -416,6 +577,7 @@ export function initQuizPlatform(
 		resultsPanel.classList.add("hidden");
 		quizPanel.classList.remove("hidden");
 		renderQuestion();
+		saveActiveSession().catch(() => {});
 	}
 
 	async function startQuiz(): Promise<void> {
@@ -553,6 +715,7 @@ export function initQuizPlatform(
 				}
 				syncOptionsSelection();
 				updateActions();
+				saveActiveSession().catch(() => {});
 			});
 
 			const badge = document.createElement("span");
@@ -742,6 +905,7 @@ export function initQuizPlatform(
 		state.selections[state.current] = [...state.selected];
 		applyReviewFormatting(evalResult.isCorrect);
 		updateActions();
+		saveActiveSession().catch(() => {});
 	}
 
 	function scrollToQuestionTop(): void {
@@ -759,6 +923,7 @@ export function initQuizPlatform(
 			state.reviewed = state.answers[state.current] !== undefined;
 			renderQuestion();
 			scrollToQuestionTop();
+			saveActiveSession().catch(() => {});
 		} else {
 			showResults();
 		}
@@ -779,12 +944,15 @@ export function initQuizPlatform(
 			state.reviewed = state.answers[state.current] !== undefined;
 			renderQuestion();
 			scrollToQuestionTop();
+			saveActiveSession().catch(() => {});
 		}
 	}
 
 	function exitQuiz(): void {
+		clearActiveSession().catch(() => {});
 		quizPanel.classList.add("hidden");
 		setupPanel.classList.remove("hidden");
+		updateSetupLimit().catch(() => {});
 	}
 
 	async function saveAttempt(correct: number, total: number, categoryIds: string[]): Promise<void> {
@@ -925,7 +1093,7 @@ export function initQuizPlatform(
 			const metrics = computeCoverageMetrics(allQuestionIds, previousQuestionIdLists);
 
 			$("coverage-total").textContent = String(metrics.totalAvailable);
-			$("coverage-practiced").textContent = `${metrics.practicedCount} (${metrics.coveragePercent}% de cobertura)`;
+			$("coverage-practiced").textContent = `${metrics.practicedCount} (${metrics.coveragePercent}%)`;
 			$("coverage-unseen").textContent = String(metrics.unseenCount);
 
 			const unseenPrompt = $("unseen-quiz-prompt");
@@ -999,6 +1167,7 @@ export function initQuizPlatform(
 			container.classList.remove("hidden");
 		}
 
+		clearActiveSession().catch(() => {});
 		saveAttempt(correct, total, categories)
 			.catch(() => {})
 			.finally(() => {
@@ -1014,6 +1183,7 @@ export function initQuizPlatform(
 		resultsPanel.classList.add("hidden");
 		setupPanel.classList.remove("hidden");
 		updateSetupLimit().catch(() => {});
+		checkAndRenderResumeBanner().catch(() => {});
 	}
 
 	async function updateSetupLimit(): Promise<void> {
@@ -1175,12 +1345,12 @@ export function initQuizPlatform(
 
 		loadHistory().catch(() => {});
 		updateSetupLimit().catch(() => {});
+		checkAndRenderResumeBanner().catch(() => {});
 	}
 
 	function returnToCertSelection(): void {
-		if (!quizPanel.classList.contains("hidden")) {
-			const confirmLeave = confirm("¿Deseas salir del examen actual para cambiar de certificación?");
-			if (!confirmLeave) return;
+		if (isQuizInProgress()) {
+			saveActiveSession(true).catch(() => {});
 		}
 
 		activeCert = null;
@@ -1216,6 +1386,23 @@ export function initQuizPlatform(
 
 	changeCertBtn.addEventListener("click", returnToCertSelection);
 	translateBtn.addEventListener("click", toggleTranslation);
+
+	$("resume-session-btn").addEventListener("click", resumeSavedSession);
+	$("discard-session-btn").addEventListener("click", async () => {
+		const confirmed = confirm("¿Descartar el examen en espera? Perderás el progreso no finalizado de esa sesión.");
+		if (!confirmed) return;
+		await clearActiveSession();
+	});
+	window.addEventListener("pagehide", () => {
+		if (isQuizInProgress()) {
+			saveActiveSession(true).catch(() => {});
+		}
+	});
+	document.addEventListener("visibilitychange", () => {
+		if (document.visibilityState === "hidden" && isQuizInProgress()) {
+			saveActiveSession(true).catch(() => {});
+		}
+	});
 
 	$<HTMLSelectElement>("balotario-select").addEventListener("change", updateSetupLimit);
 	$("toggle-completed-questions-btn").addEventListener("click", () => {

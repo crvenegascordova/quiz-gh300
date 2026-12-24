@@ -44,6 +44,18 @@ export async function getDatabase(): Promise<DatabaseClient> {
 			reset_at TEXT NOT NULL,
 			PRIMARY KEY (certification, balotario)
 		)`);
+		database.exec(`CREATE TABLE IF NOT EXISTS active_sessions (
+			certification TEXT PRIMARY KEY,
+			balotario TEXT,
+			question_ids TEXT NOT NULL,
+			current_index INTEGER NOT NULL,
+			selected TEXT NOT NULL,
+			reviewed INTEGER NOT NULL,
+			answers TEXT NOT NULL,
+			selections TEXT NOT NULL,
+			is_translated INTEGER NOT NULL DEFAULT 0,
+			updated_at TEXT NOT NULL
+		)`);
 		try {
 			database.exec(`ALTER TABLE attempts ADD COLUMN certification TEXT DEFAULT 'gh-300'`);
 		} catch {
